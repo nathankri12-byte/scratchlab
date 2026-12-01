@@ -32,6 +32,8 @@ main{max-width:1240px;margin:0 auto;padding:42px 22px 60px}
 .workflow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px}.workflow span{border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:#c5d6c9;font-size:10px}.workflow b{color:var(--green);font-size:11px}.admin-user{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.admin-user:first-child{border-top:0}.admin-user strong{display:block;font-size:12px;overflow-wrap:anywhere}.admin-user small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.admin-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.btn.danger{border-color:#70413c;color:#ffaaa1;background:#2b1715}.admin-message{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}.admin-list{max-height:430px;overflow:auto;margin-top:14px}.admin-empty{color:var(--muted);font-size:12px;padding:12px 0}
 .footer{text-align:center;color:#718679;font-size:11px;padding:22px}
 #access-gate{max-width:700px;margin:90px auto;padding:30px 26px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#14281c,#0c1911)}#access-gate h2{font:600 25px "Space Grotesk";margin:10px 0}#access-message{color:var(--muted)}#access-link{display:inline-block;margin-top:12px;text-decoration:none}
+
+.wizard-progress{height:5px;border-radius:9px;background:#1b3021;overflow:hidden;margin:-10px 0 18px}.wizard-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#62d7a3,#a7e56f);transition:width .25s}.wizard-step{max-width:760px;margin:0 auto 16px}.model-choice{display:flex;gap:10px;flex-wrap:wrap}.wizard-back{max-width:760px;margin:0 auto}.result-video video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.result-main{margin-top:16px;padding:20px}.result-main strong{font-size:clamp(25px,5vw,36px)}.result-main .bar{height:8px}.result-main .confidence{font-size:14px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-state{width:100%}}
 @media(max-width:520px){.topbar{height:66px;padding:0 15px}.brand-name{font-size:16px}.top-status{display:none}main{padding:30px 14px 45px}.panel{padding:16px}.input-row{flex-direction:column}.input-row .btn{width:100%}.class-grid{grid-template-columns:1fr 1fr}}
 </style>
@@ -52,55 +54,41 @@ main{max-width:1240px;margin:0 auto;padding:42px 22px 60px}
   <div><div class="eyebrow">SORTRON · INTELLIGENT SORTING SYSTEM</div><h1>KI-Steuerzentrale</h1><p>Verbinde deine Kamera, lade dein KI-Modell und stelle die Verbindung zum Matrix Mini R4 her. Alle wichtigen Funktionen an einem Ort.</p></div>
   <div class="hero-state"><small>Systemübersicht</small><strong id="overallStatus">Bereit zur Konfiguration</strong><div class="status-line"><i class="status-dot" id="overallDot"></i><span id="overallHint">Noch nicht verbunden</span></div></div>
  </section>
- <div class="grid">
-  <section class="panel">
-   <div class="panel-head"><div class="panel-title"><span class="number">01</span><div><h2>Kameraerkennung</h2><p class="panel-desc">Livebild und erkannte Materialien</p></div></div><span class="tag">LIVE INPUT</span></div>
-   <div class="video-wrap"><video id="video" autoplay playsinline muted></video><div class="video-placeholder" id="videoPlaceholder"><div><span>◎</span>Kamera noch nicht gestartet</div></div></div>
-   <div class="field"><label for="camera">Kamera auswählen</label><div class="input-row"><select class="select" id="camera"><option value="">Automatische Kameraauswahl</option></select><button class="btn" id="refreshCameras" type="button">Suchen</button></div></div>
-   <div class="controls"><button class="btn primary" id="start" type="button">Kamera starten</button><button class="btn" id="stop" type="button" disabled>Kamera stoppen</button></div>
-   <div class="status-line"><i class="status-dot" id="camDot"></i><span id="camStatus">Kamera nicht aktiv</span></div>
-   <div class="result"><div class="result-top"><div><small>Aktuelle Erkennung</small><strong id="prediction">Noch keine Erkennung</strong></div><div class="confidence" id="confidence">– %</div></div><div class="bar"><i id="bar"></i></div></div>
-  </section>
-  <section class="panel">
-   <div class="panel-head"><div class="panel-title"><span class="number">02</span><div><h2>KI-Modell</h2><p class="panel-desc">Teachable Machine Modell laden oder wechseln</p></div></div><span class="tag">AI ENGINE</span></div>
-   <div class="field"><label for="modelUrl">Modell-Link oder Modell-ID</label><input class="input" id="modelUrl" value="https://teachablemachine.withgoogle.com/models/8Yg_XSh_o/" placeholder="Teachable-Machine-Link einfügen"></div>
-   <div class="controls"><button class="btn primary full" id="load" type="button">Aktuelles Modell laden</button></div>
-   <div class="controls"><button class="btn full" id="saveGlobalModel" type="button" hidden>Modell dauerhaft für alle speichern</button></div>
-   <div class="status-line"><i class="status-dot" id="modelDot"></i><span id="modelStatus">Standardmodell noch nicht geladen</span></div>
-   <div class="model-summary"><small>Aktiviertes Modell</small><strong id="activeModel">Noch kein Modell geladen</strong></div>
-   <div class="warning" id="modelClassWarning" hidden></div>
-   <p class="panel-desc" style="margin-top:12px">Du kannst jederzeit einen anderen Teachable-Machine-Link einfügen und laden. Das neue Modell ersetzt das bisherige erst, wenn es erfolgreich geladen wurde.</p>
-  </section>
-  <section class="panel">
-   <div class="panel-head"><div class="panel-title"><span class="number">03</span><div><h2>Matrix Mini R4</h2><p class="panel-desc">Bluetooth-Verbindung zur Sortiereinheit</p></div></div><span class="tag">HARDWARE</span></div>
-   <div class="connection-box"><div class="status-line" style="margin-top:0"><i class="status-dot" id="bleDot"></i><span id="bleStatus">Nicht verbunden</span></div><div class="device-name" id="deviceName">Kein Gerät ausgewählt</div><p>Beim Verbinden öffnet sich die Geräteauswahl deines Browsers. Wähle dort „MiniR4 Sorter“ aus.</p></div>
-   <div class="controls"><button class="btn primary full" id="connect" type="button">Matrix verbinden</button><button class="btn" id="disconnect" type="button" disabled>Trennen</button></div>
-   <div class="warning">Die Erkennung und Verbindung sind vorbereitet. Motorbefehle bleiben gesperrt, bis die DC-Motor-Fahrzeiten ohne Encoder kalibriert sind. Die bisherige Servo-Firmware wird nicht ungeprüft überschrieben.</div>
-  </section>
-  <section class="panel">
-   <div class="panel-head"><div class="panel-title"><span class="number">04</span><div><h2>Sortierlogik</h2><p class="panel-desc">Die vier Materialklassen des Sortron-Modells</p></div></div><span class="tag">CLASSIFICATION</span></div>
-   <div class="class-grid">
-    <div class="class-card"><strong>Plastik</strong><span>Materialklasse · Position 2</span></div>
-    <div class="class-card"><strong>Papier</strong><span>Materialklasse · Position 1</span></div>
-    <div class="class-card"><strong>Bio</strong><span>Materialklasse · Position 3</span></div>
-    <div class="class-card"><strong>Restmüll</strong><span>Materialklasse · Position 4</span></div>
-   </div>
-   <div class="workflow"><span>Kamera</span><b>→</b><span>KI-Modell</span><b>→</b><span>Matrix Mini R4</span><b>→</b><span>Sortierung</span></div>
-  </section>
-  <section class="panel" id="adminPanel" style="grid-column:1/-1" hidden>
-   <div class="panel-head"><div class="panel-title"><span class="number">05</span><div><h2>Administration</h2><p class="panel-desc">Admin-Rechte und Kundenlizenzen verwalten</p></div></div><span class="tag">ADMIN ONLY</span></div>
-   <form id="addAdminForm">
-    <div class="field"><label for="newAdminEmail">Neuen Admin hinzufügen</label><div class="input-row"><input class="input" id="newAdminEmail" type="email" placeholder="E-Mail-Adresse des bestehenden Kontos" required><button class="btn primary" type="submit">Admin hinzufügen</button></div></div>
-   </form>
-   <div class="admin-message" id="adminMessage"></div>
-   <div class="panel-head" style="margin:20px 0 0"><div><h2>Konten und Berechtigungen</h2><p class="panel-desc">Admin-Status und aktive Lizenzen</p></div><button class="btn" id="refreshAdminList" type="button">Aktualisieren</button></div>
-   <div class="admin-list" id="adminList"><div class="admin-empty">Konten werden geladen …</div></div>
-  </section>
-  <section class="panel" style="grid-column:1/-1">
-   <div class="panel-head"><div class="panel-title"><span class="number">06</span><div><h2>Systemprotokoll</h2><p class="panel-desc">Statusmeldungen und letzte Aktionen</p></div></div><span class="tag">ACTIVITY</span></div>
-   <div class="log" id="log">Sortron KI-Steuerzentrale bereit. Lade ein KI-Modell und verbinde deine Hardware.</div>
-  </section>
- </div>
+ <section class="hero">
+  <div><div class="eyebrow">SORTRON · INTELLIGENT SORTING SYSTEM</div><h1>Einrichtung</h1><p>Verbinde Sortron Schritt für Schritt. Danach siehst du nur noch das Kamerabild und die aktuelle Erkennung.</p></div>
+  <div class="hero-state"><small id="stepCounter">SCHRITT 1 VON 3</small><strong id="stepHeading">KI-Modell einrichten</strong><div class="status-line"><i class="status-dot wait" id="stepDot"></i><span id="stepHint">Noch nicht eingerichtet</span></div></div>
+ </section>
+ <div class="wizard-progress" aria-label="Einrichtungsfortschritt"><i id="progressBar"></i></div>
+ <section class="panel wizard-step" id="step-model">
+  <div class="panel-head"><div class="panel-title"><span class="number">01</span><div><h2>KI-Modell</h2><p class="panel-desc">Standardmodell laden oder eigenes Modell verwenden</p></div></div><span class="tag">SCHRITT 1</span></div>
+  <div class="model-choice"><button class="btn primary" id="useStandard" type="button">Standardmodell laden</button><button class="btn" id="useCustom" type="button">Neues Modell verwenden</button></div>
+  <div class="field" id="customModelField" hidden><label for="modelUrl">Teachable-Machine-Link</label><input class="input" id="modelUrl" placeholder="https://teachablemachine.withgoogle.com/models/..."></div>
+  <div class="controls"><button class="btn primary" id="load" type="button">Modell laden</button><button class="btn" id="saveDefault" type="button" disabled>Als Standard speichern</button></div>
+  <div class="status-line"><i class="status-dot" id="modelDot"></i><span id="modelStatus">Noch kein Modell geladen</span></div>
+  <div class="model-summary"><small>Ausgewähltes Modell</small><strong id="activeModel">Sortron-Standardmodell</strong></div>
+  <div class="warning" id="modelClassWarning" hidden></div>
+  <p class="panel-desc" style="margin-top:12px">„Als Standard speichern“ merkt sich dein Modell auf diesem Gerät. Beim nächsten Start wird es als Standard vorgeschlagen.</p>
+ </section>
+ <section class="panel wizard-step" id="step-camera" hidden>
+  <div class="panel-head"><div class="panel-title"><span class="number">02</span><div><h2>Kamera verbinden</h2><p class="panel-desc">Kamerazugriff erlauben und Livebild prüfen</p></div></div><span class="tag">SCHRITT 2</span></div>
+  <div class="video-wrap"><video id="video" autoplay playsinline muted></video><div class="video-placeholder" id="videoPlaceholder"><div><span>◎</span>Kamera noch nicht verbunden</div></div></div>
+  <div class="field"><label for="camera">Kamera auswählen</label><div class="input-row"><select class="select" id="camera"><option value="">Automatische Kameraauswahl</option></select><button class="btn" id="refreshCameras" type="button">Kameras suchen</button></div></div>
+  <div class="controls"><button class="btn primary" id="start" type="button">Kamera verbinden</button><button class="btn" id="stop" type="button" disabled>Kamera trennen</button></div>
+  <div class="status-line"><i class="status-dot" id="camDot"></i><span id="camStatus">Warte auf Kamera</span></div>
+ </section>
+ <section class="panel wizard-step" id="step-robot" hidden>
+  <div class="panel-head"><div class="panel-title"><span class="number">03</span><div><h2>Roboter verbinden</h2><p class="panel-desc">Bluetooth-Verbindung zum Matrix Mini R4</p></div></div><span class="tag">SCHRITT 3</span></div>
+  <div class="connection-box"><div class="status-line" style="margin-top:0"><i class="status-dot" id="bleDot"></i><span id="bleStatus">Noch nicht verbunden</span></div><div class="device-name" id="deviceName">MiniR4 Sorter</div><p>Wähle in der Bluetooth-Auswahl den Matrix Mini R4 aus und bestätige die Verbindung.</p></div>
+  <div class="controls"><button class="btn primary full" id="connect" type="button">Roboter per Bluetooth verbinden</button><button class="btn" id="disconnect" type="button" disabled>Trennen</button></div>
+  <div class="warning">Die Verbindung wird geprüft. Die Sortiermotoren bleiben gesperrt, bis ihre Fahrzeiten sicher kalibriert sind.</div>
+ </section>
+ <section class="panel wizard-step" id="step-result" hidden>
+  <div class="panel-head"><div class="panel-title"><span class="number">✓</span><div><h2>Sortron ist bereit</h2><p class="panel-desc">Live-Kamerabild und KI-Auswertung</p></div></div><span class="tag">LIVE-AUSWERTUNG</span></div>
+  <div class="video-wrap result-video"><video id="resultVideo" autoplay playsinline muted></video><div class="video-placeholder" id="resultPlaceholder" hidden><div><span>◎</span>Kamerabild nicht verfügbar</div></div></div>
+  <div class="result result-main"><div class="result-top"><div><small>Erkannter Abfall</small><strong id="prediction">Warte auf Erkennung …</strong></div><div class="confidence" id="confidence">– %</div></div><div class="bar"><i id="bar"></i></div></div>
+  <div class="status-line"><i class="status-dot ok" id="readyDot"></i><span id="readyStatus">Kamera und Roboter verbunden</span></div>
+ </section>
+ <div class="wizard-back" id="wizardBack" hidden><button class="btn" id="backStep" type="button">Zurück</button></div>
 </main>
 <div class="footer">SORTRON · DER HELD DER TONNE</div>
 <script src="js/native-ble.js"></script>
@@ -109,43 +97,37 @@ main{max-width:1240px;margin:0 auto;padding:42px 22px 60px}
 <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
 <script>
 const SERVICE='19b10000-e8f2-537e-4f6c-d104768a1214',CHAR='19b10001-e8f2-537e-4f6c-d104768a1214';
-let model=null,stream=null,raf=0,lastLabel='',lastAt=0,bleConnected=false;
+const STANDARD_MODEL='https://teachablemachine.withgoogle.com/models/8Yg_XSh_o/';
+const MODEL_KEY='sortron.defaultModelUrl';
+let model=null,stream=null,raf=0,lastLabel='',lastAt=0,bleConnected=false,currentStep=1,selectedModelUrl=localStorage.getItem(MODEL_KEY)||STANDARD_MODEL;
 const $=id=>document.getElementById(id);
-function log(message){$('log').textContent='['+new Date().toLocaleTimeString()+'] '+message+'\n'+$('log').textContent}
+function log(message){console.info('[SORTRON]',message)}
 function state(dot,label,message,kind=''){$(dot).className='status-dot '+kind;$(label).textContent=message}
-function updateOverview(){const camera=!!stream,ble=bleConnected,ai=!!model;$('overallStatus').textContent=ai&&camera&&ble?'System verbunden':ai?'KI-Modell geladen':'Bereit zur Konfiguration';$('overallHint').textContent=[ai?'KI bereit':'KI fehlt',camera?'Kamera aktiv':'Kamera aus',ble?'Matrix verbunden':'Matrix getrennt'].join(' · ');$('overallDot').className='status-dot '+(ai&&camera&&ble?'ok':'wait')}
+function showStep(step){currentStep=step;['step-model','step-camera','step-robot','step-result'].forEach((id,index)=>$(id).hidden=index+1!==step);$('stepCounter').textContent=step===4?'EINRICHTUNG ABGESCHLOSSEN':'SCHRITT '+step+' VON 3';$('stepHeading').textContent=['','KI-Modell einrichten','Kamera verbinden','Roboter verbinden','Live-Auswertung'][step];$('stepHint').textContent=['','Modell auswählen','Kamera bereit machen','Bluetooth-Verbindung herstellen','System läuft'][step];$('stepDot').className='status-dot '+(step===4?'ok':'wait');$('progressBar').style.width=(step===4?100:((step-1)/3)*100)+'%';$('wizardBack').hidden=step===1||step===4;if(step===4){$('resultVideo').srcObject=stream;$('resultVideo').play().catch(()=>{});$('resultPlaceholder').hidden=!!stream;}}
 function normalizeModelUrl(){const raw=$('modelUrl').value.trim();if(!raw)throw new Error('Bitte einen Teachable-Machine-Link oder eine Modell-ID eingeben.');let url;if(/^[\w-]+$/.test(raw))url='https://teachablemachine.withgoogle.com/models/'+raw+'/';else{let parsed;try{parsed=new URL(raw)}catch{throw new Error('Der Modell-Link ist ungültig.')}if(parsed.protocol!=='https:'||parsed.hostname!=='teachablemachine.withgoogle.com')throw new Error('Bitte einen Link von Teachable Machine verwenden.');const match=parsed.pathname.match(/^\/models\/([\w-]+)\/?(?:model\.json)?$/);if(!match)throw new Error('Der Link muss auf ein Teachable-Machine-Modell zeigen.');url='https://teachablemachine.withgoogle.com/models/'+match[1]+'/'}return url}
-async function loadModel(){const button=$('load');button.disabled=true;button.textContent='Modell wird geladen …';state('modelDot','modelStatus','Verbindung zum Modell wird aufgebaut …','wait');try{const url=normalizeModelUrl();const nextModel=await tmImage.load(url+'model.json',url+'metadata.json');const labels=nextModel.getClassLabels();if(!labels||!labels.length)throw new Error('Das Modell enthält keine erkennbaren Klassen.');model=nextModel;$('modelUrl').value=url;$('activeModel').textContent=url.split('/').filter(Boolean).pop();const normalized=labels.map(label=>label.toLowerCase().replace(/ü/g,'u'));const missing=[];if(!normalized.some(label=>label.includes('plastik')||label.includes('kunststoff')))missing.push('Plastik');if(!normalized.some(label=>label.includes('papier')))missing.push('Papier');if(!normalized.some(label=>label.includes('bio')))missing.push('Bio');if(!normalized.some(label=>label.includes('rest')))missing.push('Restmüll');const warning=$('modelClassWarning');if(missing.length){warning.hidden=false;warning.textContent='Modell geladen, aber es fehlen Materialklassen: '+missing.join(', ')+'. Die Klasse „leer“ wird als kein Abfall behandelt. Für vollständige Sortierung muss das Modell diese Klassen enthalten.';state('modelDot','modelStatus','Modell geladen – '+missing.length+' Materialklasse(n) fehlen','wait')}else{warning.hidden=true;state('modelDot','modelStatus','Modell erfolgreich geladen: '+labels.length+' Klassen','ok')}log('KI-Modell geladen. Klassen: '+labels.join(', ')+(missing.length?'; fehlend: '+missing.join(', '):''));updateOverview()}catch(error){state('modelDot','modelStatus',error.message);log('Modellfehler: '+error.message);alert(error.message)}finally{button.disabled=false;button.textContent='KI-Modell laden'}}
-async function refreshCameras(){try{const permission=await navigator.mediaDevices.getUserMedia({video:true,audio:false});permission.getTracks().forEach(track=>track.stop());const devices=(await navigator.mediaDevices.enumerateDevices()).filter(item=>item.kind==='videoinput');const select=$('camera'),previous=select.value;select.innerHTML='<option value="">Automatische Kameraauswahl</option>';devices.forEach((camera,index)=>{const option=document.createElement('option');option.value=camera.deviceId;option.textContent=camera.label||'Kamera '+(index+1);select.append(option)});if(devices.some(camera=>camera.deviceId===previous))select.value=previous;log(devices.length+' Kamera(s) gefunden.')}catch(error){log('Kamerasuche: '+error.message);alert('Kameras konnten nicht gesucht werden: '+error.message)}}
-async function startCamera(){try{if(!model)await loadModel();if(!model)return;if(stream)stopCamera();const id=$('camera').value;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:id?{deviceId:{exact:id}}:{facingMode:'environment'}});$('video').srcObject=stream;await $('video').play();$('videoPlaceholder').hidden=true;$('start').disabled=true;$('stop').disabled=false;state('camDot','camStatus','Kamera aktiv – Live-Erkennung','ok');log('Kamera gestartet.');updateOverview();predict()}catch(error){log('Kamerafehler: '+error.message);alert(error.message)}}
-function stopCamera(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;$('video').srcObject=null;$('videoPlaceholder').hidden=false;$('start').disabled=false;$('stop').disabled=true;state('camDot','camStatus','Kamera gestoppt');updateOverview()}
-async function predict(){if(!model||!stream)return;try{const predictions=await model.predict($('video'));const best=predictions.sort((a,b)=>b.probability-a.probability)[0];const percent=Math.round(best.probability*100);$('prediction').textContent=best.className;$('confidence').textContent=percent+' %';$('bar').style.width=percent+'%';if(best.probability>=.85&&best.className!==lastLabel&&Date.now()-lastAt>1800){lastLabel=best.className;lastAt=Date.now();plan(best.className)}}catch(error){log('Erkennungsfehler: '+error.message)}if(stream)raf=requestAnimationFrame(predict)}
-async function plan(name){const value=name.toLowerCase();if(value.includes('leer')||value.includes('empty')){log('Kein Abfall erkannt – kein Sortierbefehl.');return}const known=value.includes('papier')||value.includes('plastik')||value.includes('kunststoff')||value.includes('bio')||value.includes('rest');if(!known){log('Unbekannte Materialklasse: '+name+' – kein Motorbefehl.');return}log(name+' erkannt. Erkennung funktioniert; Motorbefehl bleibt gesperrt, bis die DC-Motor-Fahrzeiten kalibriert sind. Es wird kein alter Servo-Befehl gesendet.');}
-async function connect(){const button=$('connect');try{button.disabled=true;button.textContent='Geräteauswahl wird geöffnet …';state('bleDot','bleStatus','Bluetooth-Geräte werden gesucht …','wait');log('Bluetooth-Geräteauswahl geöffnet. Bitte „MiniR4 Sorter“ auswählen.');await window.SortronBLE.connect({onLog:log,onStatus:(message,kind)=>state('bleDot','bleStatus',message,kind),onDisconnect:()=>{bleConnected=false;$('disconnect').disabled=true;$('deviceName').textContent='Kein Gerät verbunden';updateOverview()}});bleConnected=true;$('deviceName').textContent='MiniR4 Sorter';$('disconnect').disabled=false;updateOverview()}catch(error){bleConnected=false;state('bleDot','bleStatus',error.message);$('deviceName').textContent='Kein Gerät verbunden';log('Bluetooth-Fehler: '+error.message);updateOverview()}finally{button.disabled=false;button.textContent='Matrix verbinden'}}
-function disconnect(){if(window.SortronBLE)window.SortronBLE.disconnect();bleConnected=false;$('disconnect').disabled=true;state('bleDot','bleStatus','Verbindung getrennt');$('deviceName').textContent='Kein Gerät verbunden';log('Matrix-Verbindung getrennt.');updateOverview()}
-$('load').addEventListener('click',loadModel);$('start').addEventListener('click',startCamera);$('stop').addEventListener('click',stopCamera);$('refreshCameras').addEventListener('click',refreshCameras);$('connect').addEventListener('click',connect);$('disconnect').addEventListener('click',disconnect);
-window.sortronLoadModel=loadModel;
-updateOverview();
-</script>
+async function loadModel(){const button=$('load');button.disabled=true;button.textContent='Modell wird geladen …';state('modelDot','modelStatus','Modell wird geladen …','wait');try{const url=normalizeModelUrl();const nextModel=await tmImage.load(url+'model.json',url+'metadata.json');const labels=nextModel.getClassLabels();if(!labels||!labels.length)throw new Error('Das Modell enthält keine erkennbaren Klassen.');model=nextModel;selectedModelUrl=url;$('modelUrl').value=url;$('activeModel').textContent=url===STANDARD_MODEL?'Sortron-Standardmodell':url.split('/').filter(Boolean).pop();$('saveDefault').disabled=false;const normalized=labels.map(label=>label.toLowerCase().replace(/ü/g,'u'));const missing=[];if(!normalized.some(label=>label.includes('plastik')||label.includes('kunststoff')))missing.push('Plastik');if(!normalized.some(label=>label.includes('papier')))missing.push('Papier');if(!normalized.some(label=>label.includes('bio')))missing.push('Bio');if(!normalized.some(label=>label.includes('rest')))missing.push('Restmüll');if(missing.length){$('modelClassWarning').hidden=false;$('modelClassWarning').textContent='Es fehlen Materialklassen: '+missing.join(', ')+'. Bitte prüfe dein Modell.'}else $('modelClassWarning').hidden=true;state('modelDot','modelStatus','Modell erfolgreich geladen','ok');log('KI-Modell geladen: '+url);showStep(2);return true}catch(error){state('modelDot','modelStatus',error.message);alert(error.message);return false}finally{button.disabled=false;button.textContent='Modell laden'}}
+async function refreshCameras(){try{const permission=await navigator.mediaDevices.getUserMedia({video:true,audio:false});permission.getTracks().forEach(track=>track.stop());const devices=(await navigator.mediaDevices.enumerateDevices()).filter(item=>item.kind==='videoinput');const select=$('camera'),previous=select.value;select.innerHTML='<option value="">Automatische Kameraauswahl</option>';devices.forEach((camera,index)=>{const option=document.createElement('option');option.value=camera.deviceId;option.textContent=camera.label||'Kamera '+(index+1);select.append(option)});if(devices.some(camera=>camera.deviceId===previous))select.value=previous;log(devices.length+' Kamera(s) gefunden')}catch(error){alert('Kameras konnten nicht gesucht werden: '+error.message)}}
+async function startCamera(){const button=$('start');button.disabled=true;try{if(!model)throw new Error('Bitte zuerst ein KI-Modell laden.');if(stream)stopCamera();const id=$('camera').value;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:id?{deviceId:{exact:id}}:{facingMode:'environment'}});$('video').srcObject=stream;await $('video').play();$('videoPlaceholder').hidden=true;state('camDot','camStatus','Kamera verbunden','ok');$('resultVideo').srcObject=stream;showStep(3);log('Kamera verbunden.')}catch(error){alert('Kamera konnte nicht verbunden werden: '+error.message);button.disabled=false}}
+function stopCamera(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;$('video').srcObject=null;$('resultVideo').srcObject=null;$('videoPlaceholder').hidden=false;$('start').disabled=false;state('camDot','camStatus','Kamera getrennt')}
+async function predict(){if(!model||!stream)return;try{const predictions=await model.predict($('video'));const best=predictions.sort((a,b)=>b.probability-a.probability)[0];const percent=Math.round(best.probability*100);$('prediction').textContent=best.className;$('confidence').textContent=percent+' %';$('bar').style.width=percent+'%';if(best.probability>=.85&&best.className!==lastLabel&&Date.now()-lastAt>1800){lastLabel=best.className;lastAt=Date.now();log('Erkannt: '+best.className)}}catch(error){log('Erkennungsfehler: '+error.message)}if(stream)raf=requestAnimationFrame(predict)}
+async function connect(){const button=$('connect');button.disabled=true;button.textContent='Bluetooth wird verbunden …';try{await window.SortronBLE.connect({onLog:log,onStatus:(message,kind)=>state('bleDot','bleStatus',message,kind),onDisconnect:()=>{bleConnected=false;if(currentStep===4){$('readyStatus').textContent='Bluetooth-Verbindung getrennt';$('readyDot').className='status-dot wait'}else state('bleDot','bleStatus','Verbindung getrennt');}});bleConnected=true;$('deviceName').textContent='Matrix Mini R4 – verbunden';$('disconnect').disabled=false;state('bleDot','bleStatus','Bluetooth verbunden','ok');$('readyStatus').textContent='Kamera und Roboter verbunden';$('readyDot').className='status-dot ok';showStep(4);if(stream)predict();log('Matrix Mini R4 verbunden.')}catch(error){state('bleDot','bleStatus',error.message);alert('Roboter konnte nicht verbunden werden: '+error.message)}finally{button.disabled=false;button.textContent='Roboter per Bluetooth verbinden'}}
+function disconnect(){window.SortronBLE?.disconnect();bleConnected=false;$('disconnect').disabled=true;state('bleDot','bleStatus','Verbindung getrennt');$('deviceName').textContent='Matrix Mini R4';if(currentStep===4){$('readyStatus').textContent='Roboter-Verbindung getrennt';$('readyDot').className='status-dot wait'}else showStep(3)}
+$('useStandard').addEventListener('click',()=>{$('modelUrl').value=STANDARD_MODEL;$('customModelField').hidden=true;loadModel()});
+$('useCustom').addEventListener('click',()=>{$('customModelField').hidden=false;$('modelUrl').value=selectedModelUrl===STANDARD_MODEL?'':selectedModelUrl;$('modelUrl').focus()});
+$('load').addEventListener('click',loadModel);
+$('saveDefault').addEventListener('click',()=>{if(!model||!selectedModelUrl)return;localStorage.setItem(MODEL_KEY,selectedModelUrl);$('saveDefault').textContent='Als Standard gespeichert';log('Eigenes Modell als Standard auf diesem Gerät gespeichert.')});
+$('start').addEventListener('click',startCamera);$('stop').addEventListener('click',stopCamera);$('refreshCameras').addEventListener('click',refreshCameras);$('connect').addEventListener('click',connect);$('disconnect').addEventListener('click',disconnect);
+$('backStep').addEventListener('click',()=>{if(currentStep===2)showStep(1);else if(currentStep===3)showStep(2)});
+$('modelUrl').value=selectedModelUrl;showStep(1);
+</script>>
 <script>
-/* Temporärer öffentlicher Testzugang: Kundenkonto und Auth-Dateien bleiben erhalten.
-   Nur die Anmeldung vor der lokalen KI-/Kamera-/Bluetooth-Steuerung ist deaktiviert. */
 (() => {
-  const gate = document.getElementById('access-gate');
-  const app = document.getElementById('software-app');
-  gate.hidden = true;
-  app.hidden = false;
-  document.querySelector('.top-status').innerHTML = '<i class="status-dot ok"></i> Öffentlicher Testzugang';
+  document.getElementById('access-gate').hidden = true;
+  document.getElementById('software-app').hidden = false;
+  document.querySelector('.top-status').innerHTML = '<i class="status-dot ok"></i> Einrichtungsmodus';
   document.getElementById('account-link')?.removeAttribute('hidden');
-  document.getElementById('modelUrl').readOnly = false;
-  document.getElementById('saveGlobalModel').hidden = true;
-  document.getElementById('adminPanel').hidden = true;
-  const modelStatus = document.getElementById('modelStatus');
-  modelStatus.textContent = 'Öffentliches Sortron-Modell wird geladen …';
-  window.sortronLoadModel().catch(error => {
-    modelStatus.textContent = 'Modell konnte nicht automatisch geladen werden: ' + error.message;
-  });
+  document.getElementById('adminPanel')?.setAttribute('hidden','');
 })();
-</script>
+</script>>
 </body>
 </html>
