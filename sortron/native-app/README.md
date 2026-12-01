@@ -1,6 +1,6 @@
 # Sortron App
 
-Sortron is packaged as a native Android/iOS app with Capacitor. The existing camera and Teachable Machine workflow is bundled locally; native Bluetooth Low Energy (BLE) is used on both platforms. The original website remains separate.
+Sortron is packaged as a native Android/iOS app with Capacitor. The existing camera and Teachable Machine workflow is bundled locally; native Bluetooth Low Energy (BLE) is used on both platforms. The public website remains separate.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ From this directory:
 
 ```bash
 npm install
-npm run android
+npm run build
 npx cap add android
 npx cap sync android
 npx cap open android
@@ -26,10 +26,9 @@ In Android Studio, build and run the app on a physical Android phone. The reposi
 
 ```bash
 npm install
-npm run ios
+npm run build
 npx cap add ios
-npx cap sync ios
-node scripts/patch-ios.mjs
+npm run ios
 npx cap open ios
 ```
 
