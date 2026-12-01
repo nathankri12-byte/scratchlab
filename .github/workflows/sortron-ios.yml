@@ -44,6 +44,30 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
+      - name: Build unsigned iPad/iPhone device app
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphoneos \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DeviceDerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DeviceDerivedData/Build/Products/Debug-iphoneos/App.app build/ipa/Payload/App.app
+          cd build/ipa
+          zip -r ../Sortron-unsigned.ipa Payload
+      - name: Upload unsigned IPA for Windows sideloading
+        uses: actions/upload-artifact@v4
+        with:
+          name: sortron-unsigned-ipa
+          path: sortron/native-app/build/Sortron-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload simulator build
         uses: actions/upload-artifact@v4
         with:
