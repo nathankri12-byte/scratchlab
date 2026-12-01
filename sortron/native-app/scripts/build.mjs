@@ -34,6 +34,10 @@ if (!html.includes(nativeBridge)) {
 }
 fs.writeFileSync(softwarePath, html);
 
+// Capacitor opens index.html. Point the native app directly at the control UI,
+// not the public marketing homepage.
+fs.writeFileSync(path.join(webDir, "index.html"), html);
+
 // Bundle the Capacitor BLE plugin bridge at www/js/native-ble.js.
 await build({ configFile: path.join(appRoot, "vite.config.mjs") });
-console.log("Sortron app assets and native BLE bridge built into www/.");
+console.log("Sortron control UI and native BLE bridge built into www/.");
