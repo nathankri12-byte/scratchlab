@@ -19,6 +19,9 @@ h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:12
 .card .number{font-size:11px;color:#80a0b4;letter-spacing:2px;font-weight:800}
 .card h2{font-size:clamp(25px,4vw,36px);margin:12px 0 8px;letter-spacing:-1px}.card p{color:#b0c1cc;line-height:1.55;font-size:14px;max-width:420px;margin:0 0 22px}
 .play{appearance:none;border:0;border-radius:10px;background:#55d8c9;color:#071722;font-weight:900;letter-spacing:1px;padding:14px 20px;font-size:12px;cursor:pointer;align-self:flex-start}.race .play{background:#eaf4ff}
+.card.defense{background:radial-gradient(ellipse at 80% 20%,#a18b45 0%,transparent 50%),linear-gradient(145deg,#4b4925,#1e2d20)}
+.card.defense:after{content:"";opacity:.22;transform:rotate(-10deg)}
+.defense .play{background:linear-gradient(135deg,#ffe9a1,#d7a94b);color:#2c2815;box-shadow:0 4px 0 #8e6d2d,0 12px 24px #0005}
 .gameview{display:none;margin-top:22px;border:1px solid #ffffff26;border-radius:18px;overflow:hidden;background:#050d15;box-shadow:0 22px 70px #0006}
 .gamebar{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0c1c2a;border-bottom:1px solid #ffffff18}
 .gamebar strong{font-size:13px;letter-spacing:1px}.tools{display:flex;gap:8px}.small{border:1px solid #ffffff2c;border-radius:8px;background:#142a3b;color:#edf6fb;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer}
@@ -58,10 +61,11 @@ footer{color:#8eaaa8}
 <body>
 <header><div class="logo">LERN<span>CAMPUS</span></div><div class="tag">LERNEN · ENTDECKEN · SPIELEN</div></header>
 <main>
-<section class="intro" id="intro"><div class="eyebrow">Deine Spielwelt</div><h1>Wähle dein Spiel.</h1><p>Zwei unterschiedliche Abenteuer – direkt hier auf LernCampus. Wähle ein Spiel und starte sofort.</p></section>
+<section class="intro" id="intro"><div class="eyebrow">Deine Spielwelt</div><h1>Wähle dein Spiel.</h1><p>Drei unterschiedliche Abenteuer – direkt hier auf LernCampus. Wähle ein Spiel und starte sofort.</p></section>
 <section class="cards" id="cards">
 <article class="card"><div><div class="number">01 / STRATEGIE</div><h2>Plants vs. Zombies</h2><p>Verteidige deinen Garten, setze Pflanzen clever ein und halte die Zombie-Wellen auf.</p></div><button class="play" onclick="openGame('plants-vs-zombies.html','PLANTS VS. ZOMBIES')">SPIEL STARTEN</button></article>
 <article class="card race"><div><div class="number">02 / 3D RACING</div><h2>Poly Track</h2><p>Rase über spektakuläre Strecken, meistere Loopings und Sprünge und baue im Streckeneditor deine eigenen Rennstrecken.</p></div><button class="play" onclick="openGame('poly-track/index.html','POLY TRACK')">SPIEL STARTEN</button></article>
+<article class="card defense"><div><div class="number">03 / TOWER DEFENSE</div><h2>Tower Defense</h2><p>Baue Erbsenwerfer, Dornenkanonen und Frosttürme. Verteidige deinen Garten gegen immer stärkere Monsterwellen.</p></div><button class="play" onclick="openGame('tower-defense.html','GARDEN GUARDIANS · TOWER DEFENSE')">SPIEL STARTEN</button></article>
 </section>
 <section class="gameview" id="gameview">
 <div class="gamebar"><strong id="gametitle">SPIEL</strong><div class="tools"><button class="small" onclick="reloadGame()">NEU LADEN</button><button class="small" onclick="showMenu()">ZURÜCK</button></div></div>
