@@ -1,12 +1,12 @@
 # Sortron App
 
-Sortron is packaged as a native Android/iOS app with Capacitor. The existing camera and Teachable Machine workflow is bundled locally; native Bluetooth Low Energy (BLE) is used on both platforms. The public website remains separate.
+Sortron is a native Capacitor app for Android, iPhone and iPad. It uses the existing Sortron control UI, the native Bluetooth Low Energy plugin, and the camera/Teachable Machine workflow. The public website remains separate.
 
 ## Requirements
 
 - Node.js 20.19+ (or a compatible current LTS)
 - Android: Android Studio + Android SDK
-- iOS: macOS + Xcode (iOS builds cannot be produced on Windows)
+- iOS device installation: a Mac with Xcode and an Apple ID for device signing. A free Personal Team can install a development build on a connected device for testing (provisioning is temporary); TestFlight/App Store distribution requires Apple Developer Program membership.
 
 ## Android setup (Windows or macOS)
 
@@ -20,9 +20,9 @@ npx cap sync android
 npx cap open android
 ```
 
-In Android Studio, build and run the app on a physical Android phone. The repository GitHub Actions workflow also builds a debug APK on changes under `sortron/`; download it from the workflow run's Artifacts section.
+In Android Studio, build and run on a physical Android phone or tablet. The GitHub Actions workflow builds a debug APK; download it from the workflow run's Artifacts section.
 
-## iOS setup (macOS only)
+## iPhone and iPad setup (Mac required for device installation)
 
 ```bash
 npm install
@@ -32,7 +32,15 @@ npm run ios
 npx cap open ios
 ```
 
-In Xcode, select a signing team and run on a physical iPhone/iPad. A signed build or TestFlight distribution requires Apple signing.
+In Xcode:
+1. Connect the iPad/iPhone and select it as the run destination.
+2. Open Signing & Capabilities, enable Automatically manage signing, and select your Apple ID Personal Team.
+3. Set a unique Bundle Identifier if Xcode asks.
+4. Trust/enable Developer Mode on the device if prompted, then press Run.
+
+The GitHub Actions iOS workflow builds an **iOS Simulator** app to verify that the project compiles. This simulator artifact cannot be installed on a physical iPad. A physical-device build must be signed by Xcode with an Apple development team. TestFlight/App Store distribution needs Apple Developer Program membership.
+
+The app supports iPad portrait and landscape orientations and includes Bluetooth and camera permission descriptions.
 
 ## Existing Sortron BLE protocol
 
@@ -51,8 +59,8 @@ In Xcode, select a signing team and run on a physical iPhone/iPad. A signed buil
 
 ## Hardware safety
 
-The app uses the established BLE identifiers and command format. Do not assume that a successful Bluetooth connection means the motors are calibrated. The separate `Sortron_MiniR4_BLE_M1_Test.ino` firmware is only a short M1 BLE test: commands 1–4 all run M1 at +50 power for 500 ms. It is not the final four-way sorting motion. Keep the existing V6 servo firmware unchanged until the final motor protocol is agreed and tested.
+The app's current UI setup flow configures the model, camera and robot connection. Do not assume that a successful Bluetooth connection means motors are calibrated. The separate `Sortron_MiniR4_BLE_M1_Test.ino` firmware is only a short M1 BLE test: commands 1–4 all run M1 at +50 power for 500 ms. It is not the final four-way sorting motion. Keep the existing V6 servo firmware unchanged until the final motor protocol is agreed and tested.
 
 ## Device testing still required
 
-Test BLE connect/disconnect, camera permission, AI model loading, and the actual sorter on physical iOS and Android devices. iOS and Android permission prompts differ, and a simulator cannot verify the real BLE link.
+Test BLE connect/disconnect, camera permission, AI model loading, and the actual sorter on physical iPad/iPhone and Android devices. Simulator builds cannot verify real BLE or camera hardware.
