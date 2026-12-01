@@ -11,26 +11,33 @@ const webDir = path.join(appRoot, "www");
 fs.rmSync(webDir, { recursive: true, force: true });
 fs.mkdirSync(webDir, { recursive: true });
 
-// Copy the website into the app bundle, excluding this native-app folder.
-// Copying the parent directory in one operation is invalid because www lives
-// inside native-app and would otherwise recursively copy itself.
+// Copy the existing Sortron app into the Capacitor bundle.
 for (const entry of fs.readdirSync(sortronRoot, { withFileTypes: true })) {
   if (entry.name === "native-app") continue;
-  const source = path.join(sortronRoot, entry.name);
-  const destination = path.join(webDir, entry.name);
-  fs.cpSync(source, destination, { recursive: true });
+  fs.cpSync(
+    path.join(sortronRoot, entry.name),
+    path.join(webDir, entry.name),
+    { recursive: true }
+  );
 }
 
 const softwarePath = path.join(webDir, "software.html");
 let html = fs.readFileSync(softwarePath, "utf8");
-const marker = '<script src="js/sortron-ble.js"></script>';
-if (!html.includes('src="js/native-ble.js"')) {
-  if (!html.includes(marker)) {
+const browserBridge = '<script src="js/sortron-ble.js"></script>';
+const nativeBridge = '<script src="js/native-ble.js"></script>';
+
+if (!html.includes(nativeBridge)) {
+  if (!html.includes(browserBridge)) {
     throw new Error("BLE script marker not found in software.html");
   }
-  html = html.replace(marker, '<script src="js/native-ble.js"></script>\\n' + marker);
+  html = html.replace(browserBridge, nativeBridge + "\n" + browserBridge);
 }
 fs.writeFileSync(softwarePath, html);
 
+// Capacitor opens index.html. Point the native app directly at the control UI,
+// not the public marketing homepage.
+fs.writeFileSync(path.join(webDir, "index.html"), html);
+
+// Bundle the Capacitor BLE plugin bridge at www/js/native-ble.js.
 await build({ configFile: path.join(appRoot, "vite.config.mjs") });
-console.log("Sortron web assets and native BLE bridge built into www/.");
+console.log("Sortron control UI and native BLE bridge built into www/.");

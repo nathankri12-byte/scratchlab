@@ -1,36 +1,58 @@
 # Sortron App
 
-Native Android/iOS shell around the existing Sortron customer area. The original website remains separate and unchanged in its account and AI logic.
+Sortron is packaged as a native Android/iOS app with Capacitor. The existing camera and Teachable Machine workflow is bundled locally; native Bluetooth Low Energy (BLE) is used on both platforms. The public website remains separate.
 
 ## Requirements
-- Node.js 20.19+ (or a compatible current LTS)
-- Android Studio + Android SDK for Android builds
-- macOS + Xcode for iOS builds
 
-## Build
+- Node.js 20.19+ (or a compatible current LTS)
+- Android: Android Studio + Android SDK
+- iOS: macOS + Xcode (iOS builds cannot be produced on Windows)
+
+## Android setup (Windows or macOS)
+
+From this directory:
+
 ```bash
-npm ci
+npm install
 npm run build
 npx cap add android
-npx cap add ios
-npx cap sync
-node scripts/patch-ios.mjs
+npx cap sync android
+npx cap open android
 ```
 
-Open Android Studio with `npx cap open android`, or Xcode with `npx cap open ios`.
+In Android Studio, build and run the app on a physical Android phone. The repository GitHub Actions workflow also builds a debug APK on changes under `sortron/`; download it from the workflow run's Artifacts section.
 
-The app uses the existing Sortron BLE protocol unchanged:
+## iOS setup (macOS only)
+
+```bash
+npm install
+npm run build
+npx cap add ios
+npm run ios
+npx cap open ios
+```
+
+In Xcode, select a signing team and run on a physical iPhone/iPad. A signed build or TestFlight distribution requires Apple signing.
+
+## Existing Sortron BLE protocol
+
 - BLE name: `MiniR4 Sorter`
 - Service: `19b10000-e8f2-537e-4f6c-d104768a1214`
 - Characteristic: `19b10001-e8f2-537e-4f6c-d104768a1214`
-- ASCII commands `0`–`4`
+- Payload: exactly one ASCII byte, `0`–`4`
 
-## Android download build
-The repository workflow is `.github/workflows/sortron-android.yml` and builds on changes under `sortron/`.
-A GitHub Actions workflow builds a debug APK when Sortron app files are pushed. Download the APK from the workflow's Artifacts section. Android may ask the user to allow installation from the browser or file manager.
+| Byte | Meaning |
+|---|---|
+| `0` | Stop / idle |
+| `1` | Papier |
+| `2` | Plastik |
+| `3` | Bio |
+| `4` | Restmüll |
 
-## iPhone and iPad
-iOS apps must be signed. A normal public IPA download link does not install on every iPhone/iPad. Ad Hoc installation requires registered device identifiers and signing; wider private testing can use TestFlight. The iOS project also needs an Apple signing certificate/profile for a device-installable build.
+## Hardware safety
 
-## Important
-The app build is a development build until tested on physical devices. BLE permissions, camera access, Supabase sign-in, and the existing Sortron firmware must be tested on a real iPhone/iPad and Android device before using it with the robot.
+The app uses the established BLE identifiers and command format. Do not assume that a successful Bluetooth connection means the motors are calibrated. The separate `Sortron_MiniR4_BLE_M1_Test.ino` firmware is only a short M1 BLE test: commands 1–4 all run M1 at +50 power for 500 ms. It is not the final four-way sorting motion. Keep the existing V6 servo firmware unchanged until the final motor protocol is agreed and tested.
+
+## Device testing still required
+
+Test BLE connect/disconnect, camera permission, AI model loading, and the actual sorter on physical iOS and Android devices. iOS and Android permission prompts differ, and a simulator cannot verify the real BLE link.
