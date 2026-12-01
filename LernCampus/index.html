@@ -58,19 +58,19 @@ footer{color:#8eaaa8}
 <body>
 <header><div class="logo">LERN<span>CAMPUS</span></div><div class="tag">LERNEN · ENTDECKEN · SPIELEN</div></header>
 <main>
-<section class="intro" id="intro"><div class="eyebrow">Deine Spielwelt</div><h1>Wähle dein Spiel.</h1><p>Fünf unterschiedliche Abenteuer – direkt hier auf LernCampus oder im Browser. Wähle ein Spiel und starte sofort.</p></section>
+<section class="intro" id="intro"><div class="eyebrow">Deine Spielwelt</div><h1>Wähle dein Spiel.</h1><p>Vier unterschiedliche Abenteuer – direkt hier auf LernCampus oder im Browser. Wähle ein Spiel und starte sofort.</p></section>
 <section class="cards" id="cards">
 <article class="card"><div><div class="number">01 / STRATEGIE</div><h2>Plants vs. Zombies</h2><p>Verteidige deinen Garten, setze Pflanzen clever ein und halte die Zombie-Wellen auf.</p></div><button class="play" onclick="openGame('plants-vs-zombies.html','PLANTS VS. ZOMBIES')">SPIEL STARTEN</button></article>
 <article class="card race"><div><div class="number">02 / 3D RACING</div><h2>Poly Track</h2><p>Rase über spektakuläre Strecken, meistere Loopings und Sprünge und baue im Streckeneditor deine eigenen Rennstrecken.</p></div><button class="play" onclick="openGame('poly-track/index.html','POLY TRACK')">SPIEL STARTEN</button></article>
-<article class="card defense"><div><div class="number">03 / TOWER DEFENSE</div><h2>Core Defense</h2><p>Baue Bohrer, Förderbänder und Geschütztürme. Versorge deine Basis mit Kupfer und halte immer stärkere Gegnerwellen auf.</p></div><button class="play" onclick="openGame('core-defense.html','CORE DEFENSE')">SPIEL STARTEN</button></article>
-<article class="card"><div><div class="number">04 / TOWER DEFENSE</div><h2>Kingdom Guard</h2><p>Verteidige den Kristall auf fünf Karten mit Kanonen, Bogenschützen, Frost-, Gift- und Tesla-Türmen.</p></div><button class="play" onclick="openGame('kingdom-guard/index.html','KINGDOM GUARD')">SPIEL STARTEN</button></article>
-<article class="card"><div><div class="number">05 / FACTORY & DEFENSE</div><h2>Mindustry</h2><p>Baue Förderbänder und Produktionsketten, versorge deine Türme mit Munition und verteidige deinen Kern gegen Gegnerwellen.</p></div><button class="play" onclick="window.open('https://khoichon.dev/mindustry-web/','_blank','noopener')">IM BROWSER SPIELEN</button></article>
+
+<article class="card" style="background:radial-gradient(ellipse at 82% 18%,#7356b9 0%,transparent 48%),linear-gradient(145deg,#28234b,#101b32)"><div><div class="number">03 / 3D STRATEGIE TOWER DEFENSE</div><h2>3D Tower Defense</h2><p>Verteidige zwölf 3D-Inselkarten in fünf Landschaften. Sieben Turmtypen, drei Schwierigkeitsgrade, Bossgegner, Upgrades bis Level 3 und endlose Wellen warten auf dich.</p></div><button class="play" onclick="openGame('https://codexjdub.github.io/TowerDefense/','3D TOWER DEFENSE')">SPIEL STARTEN</button></article><article class="card"><div><div class="number">04 / TOWER DEFENSE</div><h2>Kingdom Guard</h2><p>Verteidige den Kristall auf fünf Karten mit Kanonen, Bogenschützen, Frost-, Gift- und Tesla-Türmen.</p></div><button class="play" onclick="openGame('kingdom-guard/index.html','KINGDOM GUARD')">SPIEL STARTEN</button></article>
+
 </section>
 <section class="gameview" id="gameview">
 <div class="gamebar"><strong id="gametitle">SPIEL</strong><div class="tools"><button class="small" onclick="reloadGame()">NEU LADEN</button><button class="small" onclick="showMenu()">ZURÜCK</button></div></div>
 <iframe id="gameframe" title="LernCampus Spiel" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
 </section>
-<footer>LernCampus · PolyTrack ist eine inoffizielle Version des Originalspiels von <a href="https://www.kodub.com/" target="_blank" rel="noopener">Kodub.com</a>. Nicht verbunden mit oder unterstützt von Kodub, CrazyGames, Poki oder itch.io. <a href="https://www.crazygames.com/game/polytrack" target="_blank" rel="noopener">Originalspiel auf CrazyGames</a>. Kingdom Guard: <a href="https://github.com/MUSE-CODE-SPACE/kingdom-guard" target="_blank" rel="noopener">Code & Originalgrafiken (MIT)</a>. Mindustry-Webport: <a href="https://github.com/khoichon/mindustry-web" target="_blank" rel="noopener">Quellcode (GPL-3.0)</a>; Original: <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener">Mindustry</a>.</footer>
+<footer>LernCampus · 3D Tower Defense: <a href="https://github.com/codexjdub/TowerDefense" target="_blank" rel="noopener">Projekt und Entwickler</a>. Kingdom Guard: <a href="https://github.com/MUSE-CODE-SPACE/kingdom-guard" target="_blank" rel="noopener">Code & Originalgrafiken (MIT)</a>.</footer>
 </main>
 <script>
 let currentGame='';
