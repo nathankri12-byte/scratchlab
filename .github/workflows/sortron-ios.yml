@@ -1,0 +1,53 @@
+name: Sortron iOS Build Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sortron/**"
+      - ".github/workflows/sortron-ios.yml"
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: sortron/native-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sortron/native-app/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build Sortron web assets
+        run: npm run build
+      - name: Create iOS project
+        run: npx cap add ios
+      - name: Sync native plugins
+        run: npx cap sync ios
+      - name: Configure iPad permissions and orientations
+        run: node scripts/patch-ios.mjs
+      - name: Build iPad/iPhone simulator app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: sortron-ios-simulator-app
+          path: sortron/native-app/build/DerivedData/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 14
