@@ -101,8 +101,7 @@ footer{color:#8eaaa8}
 <h2>Admin-Bereich</h2>
 <p>Nur das festgelegte Admin-Konto kann die aktuelle Spielaktivität sehen.</p>
 <div id="adminLogin">
-<button type="button" onclick="adminLogin()">Admin-Anmeldung per E-Mail</button>
-<div class="admin-muted">Der sichere Anmeldelink wird an Nathans Admin-Adresse gesendet.</div>
+<div class="admin-muted">Der Admin-Bereich wird automatisch freigeschaltet, wenn du oben über die normale Anmeldung mit dem Admin-Konto angemeldet bist.</div>
 </div>
 <div id="adminDashboard" style="display:none">
 <div class="admin-status" id="adminStatus">Verbinde …</div>
@@ -126,12 +125,6 @@ function toggleAccountPanel(){const p=document.getElementById("accountPanel");p.
 async function renderAccount(){const user=await currentUser();const label=document.getElementById("accountLabel"),button=document.getElementById("accountButton");const login=document.getElementById("accountLogin"),signed=document.getElementById("accountSigned");if(user){label.textContent=user.email||"Angemeldet";button.textContent="KONTO";login.style.display="none";signed.style.display="block";document.getElementById("accountSignedText").textContent="Angemeldet als "+(user.email||"Benutzer")+".";}else{label.textContent="Gastmodus";button.textContent="ANMELDEN";login.style.display="block";signed.style.display="none";}}
 async function sendAccountLink(){const email=document.getElementById("accountEmail").value.trim();const status=document.getElementById("accountStatus");if(!email){status.textContent="Bitte gib deine E-Mail-Adresse ein.";return;}const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href,shouldCreateUser:true}});status.textContent=error?"Fehler: "+error.message:"Wir haben dir einen Anmeldelink geschickt. Öffne ihn in dieser E-Mail.";}
 async function accountLogout(){await sbClient.auth.signOut();document.getElementById("accountStatus").textContent="Du bist abgemeldet.";renderAccount();}
-async function adminLogin(){
- const {error}=await sbClient.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:window.location.href,shouldCreateUser:true}});
- const status=document.getElementById('adminStatus');
- status.textContent=error?'Anmeldung fehlgeschlagen: '+error.message:'Anmeldelink wurde an '+ADMIN_EMAIL+' gesendet. Bitte E-Mails prüfen.';
- status.style.display='block';
-}
 async function renderAdmin(){
  const {data:{session}}=await sbClient.auth.getSession();
  const ok=!!session && (session.user.email||'').toLowerCase()===ADMIN_EMAIL;
