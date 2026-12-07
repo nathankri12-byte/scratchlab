@@ -248,11 +248,8 @@ async function refreshPlayers(){
  players.forEach(p=>{
   const row=document.createElement('button');row.type='button';row.className='admin-player';
   const name=document.createElement('strong');name.className='player-name';name.textContent=p.player_name||'Spieler';
-  const email=document.createElement('span');email.className='admin-muted';email.textContent='Spielerprofil';
   const state=document.createElement('span');state.className='player-state '+(p.live?'online':'offline');state.textContent=p.live?'ONLINE':'OFFLINE';
-  const game=document.createElement('span');game.className='admin-muted';game.textContent=p.live?(p.live.game_name+' · spielt gerade'):(p.last_game||'Zuletzt kein Spiel');
-  const time=document.createElement('span');time.className='admin-muted';time.textContent=formatPlayTime(p.total_minutes);
-  row.append(name,email,state,game,time);row.addEventListener('click',()=>showPlayerDetails(p));list.appendChild(row);
+  row.append(name,state);row.addEventListener('click',()=>showPlayerDetails(p));list.appendChild(row);
  });
 }
 function showPlayerDetails(p){
