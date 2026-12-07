@@ -94,21 +94,33 @@ function setOnlineStatus(t){document.getElementById("onlineStatus").textContent=
 function randomRoom(){return Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("")}
 async function connectRoom(code,host){
  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
- if(code.length!==6){setOnlineStatus("Bitte einen gültigen 6-stelligen Raumcode eingeben.");return}
- if(onlineChannel)await supabaseClient.removeChannel(onlineChannel);
- onlineRoom=code;onlineRole=host?"w":"b";mode="online";document.getElementById("mode").value="online";document.getElementById("level").disabled=true;
- document.getElementById("roomCode").value=code;document.getElementById("copyInvite").disabled=false;
- onlineChannel=supabaseClient.channel("chess-"+code,{config:{presence:{key:playerId},broadcast:{self:false}}})
- .on("presence",{event:"sync"},()=>{const count=Object.keys(onlineChannel.presenceState()).length;setOnlineStatus("Raum "+code+" · "+(count>1?"Gegner verbunden":"Warte auf deinen Gegner …")+" · Du spielst "+(onlineRole==="w"?"Weiß":"Schwarz"));if(host&&count>1)onlineChannel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})})
- .on("broadcast",{event:"state_request"},()=>{if(host)onlineChannel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})})
- .on("broadcast",{event:"state"},({payload})=>{if(!host&&payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;render()}})
- .on("broadcast",{event:"move"},({payload})=>{if(payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;selected=null;legal=[];render()}})
- .subscribe(async s=>{if(s==="SUBSCRIBED"){await onlineChannel.track({name:(document.getElementById("playerName").value||"Spieler").slice(0,24),role:onlineRole});setOnlineStatus("Verbunden · Raum "+code+" · "+(onlineRole==="w"?"Du bist Weiß":"Du bist Schwarz"));if(!host)onlineChannel.send({type:"broadcast",event:"state_request",payload:{}})}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT")setOnlineStatus("Verbindung fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.")});
- game.reset();selected=null;legal=[];last=null;render();
+ if(code.length!==6){setOnlineStatus("Bitte einen gültigen 6-stelligen Raumcode eingeben.");return false}
+ const createBtn=document.getElementById("createRoom"),joinBtn=document.getElementById("joinRoom");
+ createBtn.disabled=true;joinBtn.disabled=true;setOnlineStatus(host?"Dein Raum wird erstellt …":"Verbindung zum Raum wird hergestellt …");
+ try{
+  if(onlineChannel){await supabaseClient.removeChannel(onlineChannel);onlineChannel=null}
+  onlineRoom=code;onlineRole=host?"w":"b";mode="online";document.getElementById("mode").value="online";document.getElementById("level").disabled=true;
+  document.getElementById("roomCode").value=code;document.getElementById("copyInvite").disabled=true;
+  game.reset();selected=null;legal=[];last=null;render();
+  const channel=supabaseClient.channel("chess-"+code,{config:{presence:{key:playerId},broadcast:{self:false}}});
+  onlineChannel=channel;
+  channel.on("presence",{event:"sync"},()=>{const count=Object.keys(channel.presenceState()).length;setOnlineStatus(count>1?"Gegner ist verbunden · Du spielst "+(onlineRole==="w"?"Weiß":"Schwarz"):"Raum "+code+" erstellt · Warte auf deinen Gegner …");if(host&&count>1)channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})});
+  channel.on("broadcast",{event:"state_request"},()=>{if(host)channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})});
+  channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;render()}});
+  channel.on("broadcast",{event:"move"},({payload})=>{if(payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;selected=null;legal=[];render()}});
+  channel.subscribe(async state=>{
+   if(state==="SUBSCRIBED"){
+    try{await channel.track({name:(document.getElementById("playerName").value||"Spieler").trim().slice(0,24)||"Spieler",role:onlineRole});document.getElementById("copyInvite").disabled=false;setOnlineStatus(host?"Raum "+code+" ist bereit · Du spielst Weiß · Teile den Einladungslink":"Verbunden · Du spielst Schwarz");if(!host)channel.send({type:"broadcast",event:"state_request",payload:{}})}
+    catch(err){setOnlineStatus("Raum konnte nicht aktiviert werden: "+(err.message||"Unbekannter Fehler"))}
+   }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"||state==="CLOSED"){setOnlineStatus("Verbindung fehlgeschlagen ("+state+"). Bitte erneut versuchen.");document.getElementById("copyInvite").disabled=true}
+  });
+  return true;
+ }catch(err){setOnlineStatus("Fehler beim Erstellen des Raums: "+(err.message||"Bitte erneut versuchen."));return false}
+ finally{createBtn.disabled=false;joinBtn.disabled=false}
 }
 document.getElementById("createRoom").onclick=()=>connectRoom(randomRoom(),true);
 document.getElementById("joinRoom").onclick=()=>connectRoom(document.getElementById("roomCode").value,false);
-document.getElementById("copyInvite").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("chess",onlineRoom);try{await navigator.clipboard.writeText(u.href);setOnlineStatus("Einladungslink kopiert! Sende ihn deinem Freund.")}catch(e){setOnlineStatus("Link: "+u.href)}};
+document.getElementById("copyInvite").onclick=async()=>{if(!onlineRoom)return;const u=new URL(location.href);u.searchParams.set("chess",onlineRoom);try{await navigator.clipboard.writeText(u.href);setOnlineStatus("Einladungslink kopiert · Sende ihn deinem Freund.")}catch(e){setOnlineStatus("Kopiere diesen Link manuell: "+u.href)}};
 const invited=new URLSearchParams(location.search).get("chess");if(invited){document.getElementById("roomCode").value=invited;connectRoom(invited,false)}
 
 })();
