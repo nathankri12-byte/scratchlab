@@ -63,14 +63,14 @@ world.ropes.forEach(r=>{if(r.cut)return;for(let i=0;i<r.pts.length;i++){let p=r.
 
 let vx=(c.x-c.px)*.995,vy=(c.y-c.py)*.995;c.px=c.x;c.py=c.y;c.x+=vx;c.y+=vy+(world.bubble?-.11*step: g*(world.ropes.every(r=>r.cut)?1.4:.4));if(world.bubble){world.bubble.x=c.x;world.bubble.y=c.y;if(c.y<oy+90*scale){world.bubble=null;showToast('Blase geplatzt!')}}
 if(world.ropes.some(r=>!r.cut)){for(let k=0;k<7;k++){world.ropes.forEach(r=>{if(r.cut)return;let dx=c.x-r.anchor.x,dy=c.y-r.anchor.y,d=Math.hypot(dx,dy)||1,err=d-r.length;c.x-=dx/d*err*.72;c.y-=dy/d*err*.72;});}}
-world.stars.forEach(s=>{if(!s.got&&Math.hypot(c.x-s.x,c.y-s.y)<(c.r+s.r+3)*scale){s.got=true;stars++;updateHUD();burst(s.x,s.y,'#ffe36a',18)}});
+world.stars.forEach(s=>{if(!s.got&&Math.hypot(c.x-s.x,c.y-s.y)<(c.r+s.r+10)*scale){s.got=true;stars++;updateHUD();burst(s.x,s.y,'#ffe36a',18)}});
 if(!won&&!lost&&Math.hypot(c.x-world.monster.x,c.y-world.monster.y)<48*scale&&c.y>world.monster.y-35*scale){if(stars===3){won=true;burst(c.x,c.y,'#ffdd72',35);showToast('PERFEKT! ★★★');setTimeout(()=>{if(won){level++;initLevel();showToast('LEVEL '+(level+1))}},1900)}else{showToast('Sammle erst ALLE 3 Sterne!')}}
 if(c.y>H+40||c.x<-30||c.x>W+30){lost=true;showToast('OH NEIN! Nochmal versuchen');setTimeout(()=>{if(lost)initLevel()},1300)}
 }
 function showToast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250)}
 function render(t,dt){drawBackground(t);if(!world.candy)return;drawRopes();world.stars.forEach(s=>drawStar(s,t));drawMonster(world.monster,t);drawBubble();drawCandy(world.candy);drawParticles(dt);if(swipe){ctx.strokeStyle='#d8fbff';ctx.lineWidth=3*scale;ctx.shadowColor='#a7f5ff';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(swipe.x,swipe.y);ctx.lineTo(swipe.cx,swipe.cy);ctx.stroke();ctx.shadowBlur=0}}
 function loop(t){let dt=Math.min(32,t-last||16);last=t;time=t;if(started&&!won&&!lost)physics(dt);render(t,dt);requestAnimationFrame(loop)}
-function cutAt(a,b){if(world.bubble&&Math.hypot(a.x-world.bubble.x,a.y-world.bubble.y)<34*scale){world.bubble=null;burst(a.x,a.y,'#b9f4ff',22);showToast('BLASE GEPLATZT!');return}let hit=false;world.ropes.forEach(r=>{if(r.cut)return;for(let i=0;i<r.pts.length-1;i++){let p=r.pts[i],q=r.pts[i+1];if(segments(a,b,p,q)){r.cut=true;hit=true;burst((p.x+q.x)/2,(p.y+q.y)/2,'#f6d2a2',9);break}}});if(hit)showToast('SCHNIPP!');}
+function cutAt(a,b){if(world.bubble&&Math.hypot(a.x-world.bubble.x,a.y-world.bubble.y)<34*scale){world.bubble=null;burst(a.x,a.y,'#b9f4ff',22);showToast('BLASE GEPLATZT!');return}let hit=false;world.ropes.forEach(r=>{if(r.cut)return;for(let i=0;i<r.pts.length-1;i++){let p=r.pts[i],q=r.pts[i+1];if(segments(a,b,p,q)){r.cut=true;hit=true;burst((p.x+q.x)/2,(p.y+q.y)/2,'#f6d2a2',9);break}}});if(hit){updateHUD();showToast('SCHNIPP!');}}
 function orient(a,b,c){return(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
 function segments(a,b,c,d){return orient(a,b,c)*orient(a,b,d)<=0&&orient(c,d,a)*orient(c,d,b)<=0}
 function point(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
