@@ -324,11 +324,11 @@ function openBuild(spot){ closeSheets(); G.selSpot=spot; const list=$("towerList
 function openManage(t){ closeSheets(); G.selTower=t; SND.play("button");
   $("mgTitle").textContent=TOWERS[t.type].name+" · Lv "+t.lvl; const st=tstat(t);
   $("mgInfo").innerHTML=`DMG <b>${Math.round(st.dmg)}</b> · RNG <b>${Math.round(st.range)}</b> · spent <b>🪙${t.spent}</b>`;
-  const uc=upCost(t),ub=$("upgradeBtn"); ub.classList.toggle("cant",G.gold<uc||t.lvl>=4);
-  ub.textContent=t.lvl>=4?"MAX":"⬆ Upgrade 🪙"+uc;
-  ub.onclick=()=>{ if(t.lvl<4&&G.gold>=uc){ G.gold-=uc;t.lvl++;t.spent+=uc; SND.play("upgrade"); updateHUD(); openManage(t);} };
-  $("sellBtn").textContent="Sell 🪙"+KG.sellValue(t.spent);
-  $("sellBtn").onclick=()=>{ G.gold+=KG.sellValue(t.spent); t.spot.used=false; G.towers=G.towers.filter(x=>x!==t); SND.play("coin"); updateHUD(); closeSheets(); };
+  const uc=upCost(t),ub=$("upgradeBtn"); ub.classList.toggle("cant",G.gold<uc||t.lvl>=4); ub.disabled=G.gold<uc||t.lvl>=4;
+  ub.textContent=t.lvl>=4?"MAX":(G.gold<uc?"Fehlen 🪙"+(uc-G.gold):"⬆ Upgrade 🪙"+uc);
+  ub.onclick=()=>{ if(t.lvl<4&&G.gold>=upCost(t)){ const cost=upCost(t); G.gold-=cost;t.lvl++;t.spent+=cost; SND.play("upgrade"); updateHUD(); openManage(t);} };
+  $("sellBtn").textContent="Turm abbauen +🪙"+KG.sellValue(t.spent);
+  $("sellBtn").onclick=()=>{ const refund=KG.sellValue(t.spent); G.gold+=refund; t.spot.used=false; G.towers=G.towers.filter(x=>x!==t); SND.play("coin"); updateHUD(); closeSheets(); };
   $("manageSheet").classList.remove("hidden"); }
 function closeSheets(){ $("buildSheet").classList.add("hidden"); $("manageSheet").classList.add("hidden"); if(G){G.selSpot=null;G.selTower=null;} }
 
