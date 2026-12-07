@@ -64,12 +64,12 @@ button { font-family:inherit; cursor:pointer; }
 .small { width:62px; background:rgba(20,14,6,.85); color:var(--gold); font-weight:900; font-size:18px; padding:15px 0; border:2px solid rgba(255,206,84,.5); border-radius:16px; }
 
 /* ===== sheets ===== */
-.sheet { position:absolute; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 92px); z-index:20;
+.sheet { touch-action:manipulation; pointer-events:auto; position:absolute; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 92px); z-index:20;
   background:rgba(24,17,8,.97); border:2px solid rgba(255,206,84,.55); border-radius:22px; padding:14px; box-shadow:0 -6px 30px rgba(0,0,0,.5); }
 .sheet-title { color:var(--gold); font-weight:900; font-size:19px; text-align:center; margin-bottom:11px; }
 .sheet-close { position:absolute; top:9px; right:11px; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.12); color:#fff; font-size:17px; font-weight:800; border:none; }
 .towers { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
-.tw { width:120px; background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.14); border-radius:14px; padding:9px 6px; text-align:center; color:#fff; }
+.tw { touch-action:manipulation; pointer-events:auto; width:120px; background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.14); border-radius:14px; padding:9px 6px; text-align:center; color:#fff; }
 .tw:active { transform:scale(.95); }
 .tw.cant { opacity:.4; }
 .tw .tw-ico { width:56px; height:56px; margin:0 auto 4px; display:block; }
@@ -79,7 +79,7 @@ button { font-family:inherit; cursor:pointer; }
 .mg-info { color:#fff; text-align:center; font-size:15px; line-height:1.5; margin-bottom:11px; }
 .mg-info b { color:var(--gold); }
 .mg-actions { display:flex; gap:10px; }
-.act { flex:1; padding:14px; border-radius:14px; font-weight:900; font-size:16px; color:#0c2a10; border:none; }
+.act { touch-action:manipulation; pointer-events:auto; position:relative; z-index:25; flex:1; padding:14px; border-radius:14px; font-weight:900; font-size:16px; color:#0c2a10; border:none; }
 .act.up { background:linear-gradient(180deg,#7ed957,#4caf50); border-bottom:4px solid #2f7d32; }
 .act.up.cant { filter:grayscale(.7) brightness(.8); }
 .act.sell { background:linear-gradient(180deg,#ff8a8a,#e05555); color:#3a0d0d; border-bottom:4px solid #a02c2c; }
