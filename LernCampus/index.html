@@ -140,7 +140,6 @@ body.authenticated #authGate{display:none}
 const sbClient = window.supabase?.createClient ? window.supabase.createClient('https://mnquvazmphzrzkozqqql.supabase.co','sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg') : null;
 const ADMIN_USER_ID = '79bf2502-1eb8-4aa8-b79f-adf07b149aea';
 let gateMode = "signup";
-const AUTH_REDIRECT_URL = 'https://garden-guardians-b8kw.onrender.com/';
 let presenceTimer = null;
 let presenceSession = null;
 let activePlayerName = 'Spieler';
@@ -154,7 +153,6 @@ const rewardMilestones = [{level:2,name:'Bronze-Spielerrahmen'},{level:5,name:'N
 async function currentUser(){if(!sbClient)return null;const {data:{user}}=await sbClient.auth.getUser();return user||null}
 function toggleAccountPanel(){const p=document.getElementById("accountPanel");p.style.display=p.style.display==="block"?"none":"block";}
 async function renderAccount(){const user=await currentUser();const label=document.getElementById("accountLabel"),button=document.getElementById("accountButton"),signed=document.getElementById("accountSigned");if(user){const name=user.user_metadata?.username||"Spieler";label.textContent=name;button.textContent="PROFIL";signed.style.display="block";document.getElementById("accountSignedText").textContent="Angemeldet als "+name+".";}else{label.textContent="Nicht angemeldet";button.textContent="PROFIL";signed.style.display="none";}}
-async function sendAccountLink(){const email=document.getElementById("accountEmail").value.trim();const status=document.getElementById("accountStatus");if(!email){status.textContent="Bitte gib deine E-Mail-Adresse ein.";return;}if(!sbClient){status.textContent="Anmeldung gerade nicht erreichbar. Bitte lade die Seite neu.";return;}const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_REDIRECT_URL,shouldCreateUser:true}});status.textContent=error?"Fehler: "+error.message:"Wir haben dir einen Anmeldelink geschickt. Öffne ihn in dieser E-Mail.";}
 async function accountLogout(){if(!sbClient)return;await sbClient.auth.signOut();document.getElementById("accountStatus").textContent="Du bist abgemeldet.";renderAccount();}
 async function renderAdmin(){
  if(!sbClient){document.getElementById('adminArea').style.display='none';return;}
