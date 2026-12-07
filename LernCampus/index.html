@@ -198,7 +198,8 @@ function showPlayerDetails(p){
  const email=document.createElement('div');email.className='admin-muted';email.textContent=p.email||'Keine E-Mail hinterlegt';
  const status=document.createElement('div');status.className='admin-status';status.textContent=p.live?'ONLINE · '+p.live.game_name:'OFFLINE';
  const grid=document.createElement('div');grid.className='admin-detail-grid';
- const stats=[['Gesamte Spielzeit',formatPlayTime(p.total_minutes)],['Spielminuten',String(p.total_minutes||0)+' Minuten'],['Zuletzt gespielt',p.last_game||'Noch nicht'],['Zuletzt online',formatDate(p.last_seen)],['Erster Spieltag',formatDate(p.first_seen)],['Aktueller Status',p.live?'Online':'Offline']];
+ const topGame=Object.entries(p.game_minutes||{}).sort((a,b)=>Number(b[1])-Number(a[1]))[0];
+ const stats=[['Gesamte Spielzeit',formatPlayTime(p.total_minutes)],['Spielminuten',String(p.total_minutes||0)+' Minuten'],['Meistgespieltes Spiel',topGame?topGame[0]:'Noch nicht'],['Zuletzt gespielt',p.last_game||'Noch nicht'],['Zuletzt online',formatDate(p.last_seen)],['Erster Spieltag',formatDate(p.first_seen)],['Aktueller Status',p.live?'Online':'Offline']];
  stats.forEach(([label,value])=>{const card=document.createElement('div');card.className='admin-detail-stat';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=value;card.append(l,v);grid.appendChild(card)});
  const gamesTitle=document.createElement('h4');gamesTitle.textContent='Spielzeit je Spiel';
  const games=document.createElement('div');const entries=Object.entries(p.game_minutes||{}).sort((a,b)=>Number(b[1])-Number(a[1]));
