@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d0a"><title>Cookie Clicker – HARD | LernCampus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#63331b 0,#24140f 42%,#100b0a 100%);color:#fff3df;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#170e0be8;border-bottom:1px solid #e6a45b44;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.logo{font-weight:1000;letter-spacing:2px}.logo span{color:#ffbd66}.top{display:flex;gap:8px}.btn{border:1px solid #e9b87955;background:#392116;color:#ffe4bd;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer}
+main{max-width:1250px;margin:auto;padding:22px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.stat{background:#281811;border:1px solid #e9b87938;border-radius:14px;padding:12px;text-align:center}.stat small{display:block;color:#d4ad85;font-size:10px;letter-spacing:1.5px}.stat strong{font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.15fr);gap:16px}.panel{background:linear-gradient(145deg,#321d14,#1d120e);border:1px solid #e9b87935;border-radius:18px;padding:18px;box-shadow:0 18px 50px #0005}.panel h2{margin:0 0 14px;font-size:17px;letter-spacing:.5px}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:450px;position:relative;overflow:hidden}.center:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:#c66c2922;filter:blur(35px)}
+.cookie{position:relative;width:min(64vw,270px);aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 28%,#f5c77a 0 4%,transparent 5%),radial-gradient(circle at 65% 38%,#4b2615 0 4%,transparent 5%),radial-gradient(circle at 45% 68%,#5a2c17 0 4%,transparent 5%),radial-gradient(circle at 73% 72%,#4a2415 0 3%,transparent 4%),radial-gradient(circle at 28% 52%,#4a2415 0 4%,transparent 5%),radial-gradient(circle at 50% 50%,#d98a3f 0,#b9672c 60%,#6f351c 74%,#3b1b10 78%);box-shadow:inset -13px -17px 0 #572a1677,inset 8px 10px 0 #ffda8b66,0 22px 55px #0009;transition:transform .08s;z-index:1}
+.cookie:active{transform:scale(.94) rotate(-3deg)}.cookie:after{content:"";position:absolute;inset:13%;border-radius:50%;border:3px dashed #f6c77a55;transform:rotate(15deg)}
+.clickhint{color:#d7ad84;margin:17px 0 4px;z-index:1}.clickvalue{font-size:13px;color:#ffcf8a;z-index:1}.float{position:absolute;color:#ffdc9b;font-weight:1000;font-size:24px;pointer-events:none;animation:rise .85s ease-out forwards;z-index:3}@keyframes rise{to{transform:translateY(-95px);opacity:0}}
+.golden{position:absolute;top:18px;right:18px;width:54px;height:54px;border-radius:50%;border:2px solid #ffe7a4;background:radial-gradient(circle at 35% 30%,#fff5b4,#f8aa24 55%,#a84b0b);box-shadow:0 0 28px #ffbf36;cursor:pointer;display:none;animation:pulse 1s infinite alternate;z-index:4}@keyframes pulse{to{transform:scale(1.13);box-shadow:0 0 42px #ffcb45}}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tab{flex:1;min-width:80px;padding:10px;border-radius:9px;border:1px solid #e9b87935;background:#261710;color:#d9b48c;font-weight:800;cursor:pointer}.tab.active{background:#a95c29;color:#fff4e3}
+.shop{display:grid;gap:8px;max-height:570px;overflow:auto;padding-right:3px}.item{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:11px;border:1px solid #e9b87928;border-radius:12px;background:#261710}.item.disabled{opacity:.48}.item .ico{font-size:30px;text-align:center}.item b{display:block;font-size:13px}.item small{color:#c6a282;font-size:11px}.price{font-size:12px;color:#ffca80;font-weight:900}.buy{border:1px solid #e5a65b66;background:linear-gradient(135deg,#a95d2b,#6c351d);color:#fff1dc;border-radius:8px;padding:9px 10px;font-weight:900;cursor:pointer}.buy:disabled{opacity:.35;cursor:not-allowed}
+.notice{color:#f3c98d;font-size:12px;min-height:18px;margin:10px 0}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.achievement{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e9b8791a;font-size:12px}.locked{opacity:.35}.bar{height:8px;background:#120b08;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#d47b37,#ffcf75);width:0}
+@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.center{min-height:360px}.cookie{width:min(62vw,230px)}.shop{max-height:460px}.bottom{grid-template-columns:1fr}header{padding:0 12px}.logo{font-size:13px}}
+</style></head>
+<body>
+<header><div class="logo">LERN<span>CAMPUS</span> / COOKIE HARD</div><div class="top"><button class="btn" onclick="save(true)">SPEICHERN</button><button class="btn" onclick="location.href='index.html'">MENÜ</button></div></header>
+<main>
+<div class="stats">
+<div class="stat"><small>COOKIES</small><strong id="cookies">0</strong></div><div class="stat"><small>PRO SEKUNDE</small><strong id="cps">0</strong></div><div class="stat"><small>PRO KLICK</small><strong id="perClick">1</strong></div><div class="stat"><small>PRESTIGE</small><strong id="prestige">0</strong></div>
+</div>
+<div class="layout">
+<section class="panel center"><button class="golden" id="golden" aria-label="Goldener Cookie" onclick="goldenClick()">★</button><button class="cookie" id="cookie" aria-label="Cookie klicken" onclick="clickCookie(event)"></button><div class="clickhint">Klicke den Cookie, um Cookies zu backen.</div><div class="clickvalue" id="clickText">+1 Cookie pro Klick</div><div class="notice" id="notice" aria-live="polite"></div><div style="width:80%;text-align:left"><small style="color:#c6a282">Nächstes Prestige-Level</small><div class="bar"><span id="prestigeBar"></span></div></div></section>
+<section class="panel"><h2>SHOP & AUSBAU</h2><div class="tabs"><button class="tab active" onclick="setTab('buildings',this)">Gebäude</button><button class="tab" onclick="setTab('upgrades',this)">Upgrades</button><button class="tab" onclick="setTab('special',this)">Spezial</button></div><div class="shop" id="shop"></div></section>
+</div>
+<div class="bottom">
+<section class="panel"><h2>ERFOLGE</h2><div id="achievements"></div></section>
+<section class="panel"><h2>HARD-MODUS</h2><p style="color:#d2ae8c;font-size:13px;line-height:1.6">Preise steigen mit jedem Kauf. Gebäude produzieren auch offline weiter. Goldene Cookies geben starke, zufällige Boosts. Mit Prestige setzt du deinen Vorrat zurück und erhältst einen dauerhaften Produktionsbonus.</p><button class="buy" style="width:100%" onclick="ascend()">PRESTIGE AUFSTEIGEN</button><p id="prestigeInfo" style="color:#c6a282;font-size:11px">Benötigt 1 Million insgesamt gebackene Cookies.</p><button class="btn" style="width:100%;margin-top:8px" onclick="resetGame()">SPIELSTAND ZURÜCKSETZEN</button></section>
+</div>
+</main>
+<script>
+const buildings=[
+{name:'Cursor',icon:'👆',base:15,cps:.1,desc:'Klickt automatisch für dich.'},
+{name:'Oma',icon:'👵',base:100,cps:.7,desc:'Backt nach altem Familienrezept.'},
+{name:'Bauernhof',icon:'🌾',base:650,cps:4,desc:'Baut Cookie-Weizen an.'},
+{name:'Mine',icon:'⛏️',base:4000,cps:18,desc:'Fördert Schokostückchen.'},
+{name:'Fabrik',icon:'🏭',base:25000,cps:85,desc:'Massenproduktion.'},
+{name:'Bank',icon:'🏦',base:160000,cps:420,desc:'Investiert in Teig.'},
+{name:'Tempel',icon:'🛕',base:1e6,cps:2100,desc:'Beschwört Cookie-Energie.'},
+{name:'Zauberturm',icon:'🪄',base:8e6,cps:11000,desc:'Magie wird essbar.'},
+{name:'Raumschiff',icon:'🚀',base:6e7,cps:65000,desc:'Importiert Cookies aus dem All.'},
+{name:'Zeitmaschine',icon:'⏳',base:5e8,cps:420000,desc:'Backt Cookies aus der Zukunft.'},
+{name:'Cookie-Multiversum',icon:'🌌',base:5e9,cps:3e6,desc:'Unendliche Backrealitäten.'}
+];
+const upgrades=[
+{name:'Stärkerer Finger',price:100,effect:'click',value:1,desc:'+1 Cookie pro Klick'},
+{name:'Doppelter Klick',price:1200,effect:'click',value:4,desc:'+4 Cookies pro Klick'},
+{name:'Goldener Handschuh',price:12000,effect:'click',value:20,desc:'+20 Cookies pro Klick'},
+{name:'Turbo-Finger',price:150000,effect:'click',value:100,desc:'+100 Cookies pro Klick'},
+{name:'Effiziente Öfen',price:8000,effect:'all',value:.15,desc:'+15 % Produktion'},
+{name:'Meisterbäcker',price:100000,effect:'all',value:.35,desc:'+35 % Produktion'},
+{name:'Hyper-Backtechnik',price:2e6,effect:'all',value:.75,desc:'+75 % Produktion'},
+{name:'Quantenheizung',price:5e8,effect:'all',value:1.5,desc:'+150 % Produktion'}
+];
+let s={cookies:0,total:0,clicks:0,prestige:0,buildings:Array(buildings.length).fill(0),bought:[],mult:1,clickBonus:0,tab:'buildings',last:Date.now(),golden:0};
+function fmt(n){if(n<1000)return Math.floor(n).toLocaleString('de-DE');const units=['Tsd.','Mio.','Mrd.','Bio.','Brd.','Trd.'];let i=-1;while(n>=1000&&i<units.length-1){n/=1000;i++}return n.toFixed(n>=100?0:n>=10?1:2)+' '+units[i]}
+function cps(){return buildings.reduce((a,b,i)=>a+s.buildings[i]*b.cps,0)*s.mult*(1+s.prestige*.02)}
+function clickPower(){return (1+s.clickBonus)*(1+s.prestige*.02)}
+function price(b,i){return Math.ceil(b.base*Math.pow(1.17,s.buildings[i]))}
+function notify(t){const e=document.getElementById('notice');e.textContent=t;setTimeout(()=>{if(e.textContent===t)e.textContent=''},2600)}
+function clickCookie(ev){const gain=clickPower();s.cookies+=gain;s.total+=gain;s.clicks++;const f=document.createElement('span');f.className='float';f.textContent='+'+fmt(gain);f.style.left=(ev.offsetX||130)+'px';f.style.top=(ev.offsetY||130)+'px';document.querySelector('.center').appendChild(f);setTimeout(()=>f.remove(),900);render()}
+function setTab(tab,el){s.tab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderShop()}
+function renderShop(){const root=document.getElementById('shop');root.innerHTML='';let entries=s.tab==='buildings'?buildings.map((b,i)=>({name:b.name,icon:b.icon,desc:b.desc,price:price(b,i),owned:s.buildings[i],action:()=>buyBuilding(i)})):s.tab==='upgrades'?upgrades.map((u,i)=>({name:u.name,icon:'⚙️',desc:u.desc,price:u.price,owned:s.bought.includes(i),action:()=>buyUpgrade(i)})):[{name:'Goldener Cookie',icon:'🌟',desc:'Warte auf einen seltenen goldenen Cookie für einen Bonus.',price:0,owned:'Zufällig',action:()=>notify('Goldene Cookies erscheinen von selbst!')},{name:'Prestige',icon:'👑',desc:'Dauerhafter Bonus von 2 % pro Level.',price:1e6,owned:s.prestige+' Level',action:ascend}];
+entries.forEach(x=>{const can=s.cookies>=x.price;const d=document.createElement('div');d.className='item'+(!can?' disabled':'');const icon=document.createElement('div');icon.className='ico';icon.textContent=x.icon;const info=document.createElement('div');info.innerHTML='<b>'+x.name+'</b><small>'+x.desc+'</small><small>Besitz: '+x.owned+'</small>';const btn=document.createElement('button');btn.className='buy';btn.textContent=x.price?fmt(x.price):'INFO';btn.disabled=!!x.price&&!can;btn.onclick=x.action;d.append(icon,info,btn);root.appendChild(d)})}
+function buyBuilding(i){const p=price(buildings[i],i);if(s.cookies<p)return;s.cookies-=p;s.buildings[i]++;notify(buildings[i].name+' gekauft!');render()}
+function buyUpgrade(i){const u=upgrades[i];if(s.bought.includes(i)||s.cookies<u.price)return;s.cookies-=u.price;s.bought.push(i);if(u.effect==='click')s.clickBonus+=u.value;else s.mult+=u.value;notify(u.name+' aktiviert!');render()}
+function render(){document.getElementById('cookies').textContent=fmt(s.cookies);document.getElementById('cps').textContent=fmt(cps());document.getElementById('perClick').textContent=fmt(clickPower());document.getElementById('prestige').textContent=s.prestige;document.getElementById('clickText').textContent='+'+fmt(clickPower())+' Cookie pro Klick';document.getElementById('prestigeBar').style.width=Math.min(100,s.total/1e6*100)+'%';document.getElementById('prestigeInfo').textContent='Du hast '+fmt(s.total)+' / 1 Mio. Cookies insgesamt gebacken. Nächstes Level: '+(s.prestige+1);renderShop();renderAchievements()}
+function renderAchievements(){const defs=[['Erster Biss',()=>s.clicks>=1,'Klicke zum ersten Mal.'],['Keksdose',()=>s.total>=1000,'Backe 1.000 Cookies.'],['Kleine Bäckerei',()=>s.buildings.reduce((a,b)=>a+b,0)>=10,'Besitze 10 Gebäude.'],['Millionär',()=>s.total>=1e6,'Backe 1 Million Cookies.'],['Keks-Imperium',()=>s.total>=1e9,'Backe 1 Milliarde Cookies.'],['Aufsteiger',()=>s.prestige>=1,'Erreiche Prestige 1.']];document.getElementById('achievements').innerHTML=defs.map(d=>'<div class="achievement '+(d[1]()?'':'locked')+'"><b>'+(d[1]?'◆ ':'◇ ')+d[0]+'</b><span>'+d[2]+'</span></div>').join('')}
+function ascend(){if(s.total<1e6){notify('Noch nicht genug Cookies für Prestige!');return}if(!confirm('Prestige aufsteigen? Dein Cookie-Vorrat und Gebäude werden zurückgesetzt.'))return;s.prestige+=Math.max(1,Math.floor(Math.sqrt(s.total/1e6)));s.cookies=0;s.total=0;s.buildings=Array(buildings.length).fill(0);s.bought=[];s.mult=1;s.clickBonus=0;notify('Prestige erreicht! Dein Bonus bleibt dauerhaft.');render();save()}
+function goldenClick(){s.golden++;const r=Math.random();if(r<.45){const n=Math.max(77,cps()*60);s.cookies+=n;s.total+=n;notify('Goldrausch! +'+fmt(n)+' Cookies.')}else if(r<.8){s.mult*=1.5;notify('Backfieber! Produktion dauerhaft +50 %.')}else{s.cookies+=cps()*300;s.total+=cps()*300;notify('Goldener Jackpot!');}document.getElementById('golden').style.display='none';render()}
+function maybeGolden(){if(Math.random()<.0018){const g=document.getElementById('golden');g.style.display='block';setTimeout(()=>g.style.display='none',12000)}}
+function save(show){s.last=Date.now();localStorage.setItem('lcCookieHard',JSON.stringify(s));if(show)notify('Spielstand gespeichert.')}
+function load(){try{const old=JSON.parse(localStorage.getItem('lcCookieHard')||'null');if(old){s={...s,...old};s.buildings=Array.isArray(old.buildings)?old.buildings:Array(buildings.length).fill(0);const elapsed=Math.min(8*3600,Math.max(0,(Date.now()-(old.last||Date.now()))/1000));const earned=cps()*elapsed;s.cookies+=earned;s.total+=earned;if(earned>1)notify('Willkommen zurück! Offline verdient: '+fmt(earned));}}catch(e){}}
+function resetGame(){if(!confirm('Wirklich den kompletten Spielstand löschen?'))return;localStorage.removeItem('lcCookieHard');location.reload()}
+load();render();setInterval(()=>{const n=cps()/10;s.cookies+=n;s.total+=n;maybeGolden();render()},100);setInterval(()=>save(false),5000);window.addEventListener('beforeunload',()=>save(false));
+</script></body></html>
