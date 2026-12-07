@@ -97,6 +97,36 @@ body.authenticated #authGate{display:none}
 .profile-empty{color:#9bb1c1;font-size:13px;padding:12px 0}
 @media(max-width:700px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-game{grid-template-columns:1fr auto}.profile-game-track{grid-column:1/-1;grid-row:2}}
 
+
+/* Compact one-screen player dashboard */
+.profile-panel{padding:20px;margin-bottom:20px;border-radius:22px}
+.profile-hero{gap:14px;margin-bottom:14px}
+.profile-avatar{width:76px;height:76px}
+.profile-heading h2{font-size:27px}
+.profile-actions{margin-top:8px}
+.profile-actions button,.profile-close{padding:8px 11px;font-size:11px}
+.profile-level-card{padding:13px 15px;border:1px solid #7ef1d744;border-radius:15px;background:linear-gradient(110deg,#0b202b,#12333b);margin:0 0 14px}
+.profile-level-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-level-top>div:first-child{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:12px}
+.profile-kicker{grid-column:1/-1;color:#8ab9b6;font-size:9px;letter-spacing:2px;font-weight:900}
+.profile-level-top strong{font-size:23px;color:#9affdf}
+.profile-level-top small,.profile-next{font-size:11px;color:#b1c8cc}
+.profile-level-track{height:7px;border-radius:20px;background:#06151d;overflow:hidden;margin:10px 0}
+.profile-level-track>div{height:100%;width:0;background:linear-gradient(90deg,#3acdbd,#9affdf);border-radius:20px;transition:width .3s}
+.profile-unlocks{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profile-unlocks>strong{font-size:10px;color:#b9d5d6}
+.profile-unlocks .admin-list{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.profile-unlocks .admin-player{padding:6px 9px;border-radius:8px;background:#071923;font-size:10px}
+.profile-unlocks .admin-player span{font-size:9px}
+.profile-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.profile-stat{padding:10px 12px;border-radius:12px}
+.profile-stat span{font-size:9px}
+.profile-stat strong{font-size:18px;margin-top:5px}
+.profile-section-title{font-size:13px;margin:13px 0 5px}
+.profile-game{padding:7px 0;font-size:11px;gap:9px}
+.profile-close{margin-top:10px}
+@media(max-width:700px){.profile-panel{padding:14px}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-level-top{align-items:flex-start}.profile-next{text-align:right;max-width:125px}.profile-game{grid-template-columns:1fr auto}.profile-game-track{grid-column:1/-1;grid-row:2}}
+
 </style>
 </head>
 <body>
@@ -106,6 +136,8 @@ body.authenticated #authGate{display:none}
 <section class="admin-area" id="accountPanel" style="display:none;margin-bottom:24px"><h2>Dein LernCampus-Konto</h2><p>Du bist mit deinem LernCampus-Konto angemeldet. Hier kannst du dich abmelden oder dein Konto wechseln.</p><div id="accountLogin" style="display:none"></div><div id="accountSigned" style="display:none"><div class="admin-status" id="accountSignedText"></div><button type="button" onclick="accountLogout()">ABMELDEN</button></div><div class="admin-status" id="accountStatus" aria-live="polite"></div></section>
 <section class="profile-panel" id="profilePanel">
 <div class="profile-hero"><div id="profileAvatar" class="profile-avatar profile-avatar-fallback">L</div><div class="profile-heading"><div class="eyebrow">Spielerprofil</div><h2 id="profileName">Spieler</h2><p id="profileJoined">Mitglied bei LernCampus</p><div class="profile-actions"><button type="button" onclick="document.getElementById('avatarUpload').click()">PROFILBILD ÄNDERN</button><button type="button" onclick="accountLogout()">ABMELDEN</button></div><input id="avatarUpload" type="file" accept="image/*" hidden onchange="saveProfileAvatar(event)"></div></div>
+
+<div class="profile-level-card"><div class="profile-level-top"><div><span class="profile-kicker">DEIN FORTSCHRITT</span><strong id="rewardLevel">Level 1</strong><small id="rewardHours">0 Stunden Spielzeit</small></div><div class="profile-next" id="rewardNext">Noch 2 Stunden bis Level 2</div></div><div class="profile-level-track"><div id="rewardProgress"></div></div><div class="profile-unlocks"><strong>Freischaltungen</strong><div id="rewardList" class="admin-list"></div></div></div>
 <div class="profile-stats">
 <div class="profile-stat"><span>GESAMTE SPIELZEIT</span><strong id="profileTotalTime">0 Min.</strong></div>
 <div class="profile-stat"><span>SPIELER-LEVEL</span><strong id="profileLevel">Level 1</strong></div>
@@ -121,13 +153,7 @@ body.authenticated #authGate{display:none}
 </div>
 <button class="profile-close" type="button" onclick="toggleProfilePanel()">PROFIL SCHLIESSEN</button>
 </section>
-<section class="admin-area" id="rewardsArea" style="margin:0 0 24px">
-<h2>Dein Spieler-Level</h2><p>Spielzeit über alle LernCampus-Spiele hinweg zählt gemeinsam. Alle 2 aktiven Spielstunden steigst du ein Level auf.</p>
-<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div id="rewardLevel" style="font-size:38px;font-weight:950;color:#8ef5dc">Level 1</div><div class="admin-muted" id="rewardHours">0 Stunden Spielzeit</div></div><div class="admin-muted" id="rewardNext">Noch 2 Stunden bis Level 2</div></div>
-<div style="height:10px;background:#071923;border-radius:20px;overflow:hidden;margin:14px 0"><div id="rewardProgress" style="height:100%;width:0;background:linear-gradient(90deg,#3acdbd,#9affdf);border-radius:20px;transition:width .3s"></div></div>
-<h3 style="margin:22px 0 10px">Freischaltungen</h3><div id="rewardList" class="admin-list"></div>
-<div class="admin-muted" style="margin-top:12px">Die Spielzeit wird nur gezählt, solange ein Spiel geöffnet und der LernCampus-Tab aktiv ist.</div>
-</section>
+
 <section class="intro" id="intro"><div class="eyebrow">Deine Spielwelt</div><h1>Wähle dein Spiel.</h1><p>Eine ganze Sammlung unterschiedlicher Spiele – direkt hier auf LernCampus oder im Browser. Wähle ein Spiel und starte sofort.</p></section>
 <section class="cards" id="cards">
 <article class="card chess" style="background:radial-gradient(ellipse at 82% 18%,#b49a54 0%,transparent 48%),linear-gradient(145deg,#4b3b22,#17291f)"><div><div class="number">05 / DENKSPORT</div><h2>Schach</h2><p>Spiele gegen den Computer, zu zweit an einem Gerät oder online gegen Freunde mit Einladungslink.</p></div><button class="play" onclick="openGame('chess.html','SCHACH')">SPIEL STARTEN</button></article>
