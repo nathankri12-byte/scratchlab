@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1420"><title>Schach – LernCampus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#25475b,transparent 45%),linear-gradient(145deg,#09131f,#101d2b);color:#eef5fb;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:64px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;background:#081521cc}header b{letter-spacing:2px}header span{color:#70dbc8}
+main{width:min(1050px,100%);margin:auto;padding:26px 18px 40px}.top{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}.eyebrow{font-size:10px;letter-spacing:3px;color:#75dfcd;font-weight:900}h1{font-size:clamp(30px,5vw,46px);margin:7px 0 0;letter-spacing:-1.5px}.sub{color:#a8bac9;font-size:13px;margin:6px 0 0}.layout{display:grid;grid-template-columns:minmax(0, min(66vw,620px)) minmax(230px,1fr);gap:20px;align-items:start}
+.board-wrap{padding:12px;border:1px solid #ffffff25;border-radius:20px;background:#0c1a28;box-shadow:0 24px 65px #0006}.status{padding:10px 12px;margin-bottom:10px;background:#142b3a;border-radius:10px;font-weight:800;font-size:13px;min-height:39px}.board{display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border-radius:8px;aspect-ratio:1}.sq{position:relative;border:0;padding:0;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;min-width:0}.light{background:#e8dfc9}.dark{background:#76947e}.sq.selected{box-shadow:inset 0 0 0 5px #f6d35c}.sq.last{background-image:linear-gradient(#f6d35c55,#f6d35c55)}.piece{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(25px,6.6vw,57px);line-height:1;user-select:none;filter:drop-shadow(0 2px 1px #0004)}.white-piece{color:#fffdf5;text-shadow:0 1px 2px #17202a,1px 0 #17202a,-1px 0 #17202a,0 -1px #17202a}.black-piece{color:#151c24;text-shadow:0 1px 1px #fff5}.dot{position:absolute;width:24%;height:24%;border-radius:50%;background:#163e2d88}.capture{position:absolute;inset:5%;border:4px solid #a93c3c99;border-radius:50%}.coord{position:absolute;font-size:10px;font-weight:900;opacity:.8}.rank{top:3px;left:4px}.file{bottom:2px;right:4px}.light .coord{color:#52685a}.dark .coord{color:#e8e4d7}
+.panel{display:grid;gap:12px}.card{background:#0d1b29;border:1px solid #ffffff22;border-radius:16px;padding:16px}.card h2{font-size:13px;letter-spacing:1px;margin:0 0 12px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid #ffffff25;background:#183245;color:#eff8fc;border-radius:9px;padding:11px 9px;font-weight:800;font-size:11px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#9af0d7,#42c5b2);color:#09221f;border:0}.btn:disabled{opacity:.35;cursor:not-allowed}.moves{max-height:250px;overflow:auto;display:grid;grid-template-columns:38px 1fr 1fr;gap:5px;font-size:13px}.moves div{padding:5px 7px;border-radius:5px;background:#142636;color:#dce8ee}.moves .num{color:#8ba8b7}.hint{font-size:12px;color:#9eb4c2;line-height:1.55}.promotion{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:20px}.promotion.open{display:grid}.modal{background:#102334;border:1px solid #ffffff35;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center}.choices{display:flex;justify-content:center;gap:8px;margin-top:14px}.choices button{font-size:36px;width:62px;height:62px;background:#203d4e;border:1px solid #ffffff30;border-radius:10px;color:white}
+@media(max-width:760px){main{padding:20px 12px}.top{align-items:start;flex-direction:column}.layout{grid-template-columns:1fr;gap:12px}.board-wrap{padding:8px}.piece{font-size:clamp(27px,10vw,56px)}.panel{grid-template-columns:1fr 1fr}.panel .card:first-child{grid-column:1/-1}.moves{max-height:150px}}
+</style>
+</head>
+<body>
+<header><b>LERN<span>CAMPUS</span></b><small>STRATEGIE · SCHACH</small></header>
+<main><div class="top"><div><div class="eyebrow">DENKEN · PLANEN · GEWINNEN</div><h1>Schach</h1><p class="sub">Spiele abwechselnd zu zweit auf einem Gerät.</p></div></div>
+<div class="layout"><section class="board-wrap"><div class="status" id="status">Weiß ist am Zug</div><div class="board" id="board" role="grid" aria-label="Schachbrett"></div></section>
+<aside class="panel"><section class="card"><h2>SPIELSTEUERUNG</h2><div class="controls"><button class="btn primary" id="new">Neues Spiel</button><button class="btn" id="undo">Zug zurück</button><button class="btn" id="flip">Brett drehen</button><button class="btn" id="hint">Zugvorschläge</button></div><p class="hint" id="message">Wähle eine Figur und danach ein markiertes Zielfeld. Alle Schachregeln werden beachtet.</p></section>
+<section class="card"><h2>ZUGVERLAUF</h2><div class="moves" id="moves"></div></section>
+<section class="card"><h2>REGELN</h2><p class="hint">Ziel ist es, den gegnerischen König schachmatt zu setzen. Rochade, en passant und Bauernumwandlung sind möglich. Bei Patt endet die Partie unentschieden.</p></section></aside></div></main>
+<div class="promotion" id="promotion"><div class="modal"><b>Bauernumwandlung</b><p class="hint">Wähle eine Figur.</p><div class="choices" id="choices"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(()=>{if(typeof Chess!=="function"){document.getElementById("status").textContent="Schachregeln konnten nicht geladen werden. Bitte Internetverbindung prüfen.";return}
+const game=new Chess(),board=document.getElementById("board"),status=document.getElementById("status"),moves=document.getElementById("moves"),message=document.getElementById("message");
+const symbols={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟︎"};
+let selected=null,legal=[],flipped=false,last=null,showHints=false,promotionMoves=null;
+const files="abcdefgh",square=(f,r)=>files[f]+(8-r);
+function render(){
+ board.innerHTML="";const b=game.board();
+ for(let rr=0;rr<8;rr++)for(let ff=0;ff<8;ff++){
+  const r=flipped?7-rr:rr,f=flipped?7-ff:ff,sq=square(f,r),p=b[r][f],btn=document.createElement("button");
+  btn.className="sq "+((r+f)%2?"dark":"light");btn.setAttribute("role","gridcell");btn.setAttribute("aria-label",sq+(p?" "+p.color+" "+p.type:""));
+  if(selected===sq)btn.classList.add("selected");if(last&&(last.from===sq||last.to===sq))btn.classList.add("last");
+  if(p){const span=document.createElement("span");span.className="piece "+(p.color==="w"?"white-piece":"black-piece");span.textContent=symbols[p.color+p.type];btn.appendChild(span)}
+  if(legal.some(m=>m.to===sq)){const mark=document.createElement("i");mark.className=p?"capture":"dot";btn.appendChild(mark)}
+  if(ff===0){const c=document.createElement("small");c.className="coord rank";c.textContent=8-r;btn.appendChild(c)}
+  if(r===7){const c=document.createElement("small");c.className="coord file";c.textContent=files[f];btn.appendChild(c)}
+  btn.addEventListener("click",()=>tap(sq));board.appendChild(btn)
+ }
+ updateInfo();
+}
+function updateInfo(){
+ let t=game.turn()==="w"?"Weiß":"Schwarz";
+ if(game.in_checkmate())status.textContent="Schachmatt! "+(game.turn()==="w"?"Schwarz":"Weiß")+" gewinnt.";
+ else if(game.in_stalemate())status.textContent="Patt – Unentschieden.";
+ else if(game.insufficient_material())status.textContent="Unentschieden – zu wenig Material.";
+ else if(game.in_threefold_repetition())status.textContent="Unentschieden – dreifache Stellungswiederholung.";
+ else if(game.in_draw())status.textContent="Unentschieden.";
+ else status.textContent=t+" ist am Zug"+(game.in_check()?" · SCHACH":"");
+ const hist=game.history();moves.innerHTML="";
+ for(let i=0;i<hist.length;i+=2){const n=document.createElement("div"),w=document.createElement("div"),bl=document.createElement("div");n.className="num";n.textContent=(i/2+1)+".";w.textContent=hist[i]||"";bl.textContent=hist[i+1]||"";moves.append(n,w,bl)}
+ moves.scrollTop=moves.scrollHeight;
+ document.getElementById("undo").disabled=hist.length===0;
+}
+function tap(sq){
+ if(game.game_over())return;
+ const piece=game.get(sq);
+ if(selected&&legal.some(m=>m.to===sq)){
+  const opts=legal.filter(m=>m.to===sq);
+  if(opts.some(m=>m.flags.includes("p"))){promotionMoves=opts;openPromotion();return}
+  makeMove({from:selected,to:sq});return;
+ }
+ if(piece&&piece.color===game.turn()){selected=sq;legal=game.moves({square:sq,verbose:true});message.textContent=legal.length?"Mögliche Zielfelder sind markiert.":"Diese Figur hat keinen legalen Zug.";render();return}
+ selected=null;legal=[];message.textContent="Wähle eine eigene Figur.";render();
+}
+function makeMove(m){const played=game.move(m);if(played){last={from:played.from,to:played.to};selected=null;legal=[];message.textContent=played.san+(game.in_check()?" – Schach!":"");render()}}
+function openPromotion(){const box=document.getElementById("promotion"),choices=document.getElementById("choices");choices.innerHTML="";for(const p of ["q","r","b","n"]){const btn=document.createElement("button");btn.textContent=symbols[game.turn()+p];btn.onclick=()=>{makeMove({from:selected,to:promotionMoves[0].to,promotion:p});box.classList.remove("open");promotionMoves=null};choices.appendChild(btn)}box.classList.add("open")}
+document.getElementById("new").onclick=()=>{game.reset();selected=null;legal=[];last=null;message.textContent="Neue Partie gestartet.";render()};
+document.getElementById("undo").onclick=()=>{game.undo();const h=game.history({verbose:true});const prev=h[h.length-1];last=prev?{from:prev.from,to:prev.to}:null;selected=null;legal=[];message.textContent="Letzter Zug zurückgenommen.";render()};
+document.getElementById("flip").onclick=()=>{flipped=!flipped;render()};
+document.getElementById("hint").onclick=()=>{showHints=!showHints;message.textContent=showHints?"Tipp: Entwickle Figuren, kontrolliere das Zentrum und bringe deinen König durch Rochade in Sicherheit.":"Zugvorschläge ausgeblendet.";};
+render();
+})();
+</script></body></html>
