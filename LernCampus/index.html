@@ -61,6 +61,13 @@ h1{font-size:clamp(42px,7vw,76px);letter-spacing:-3px;text-shadow:0 8px 45px #00
 iframe{height:min(82vh,950px);min-height:620px}
 footer{color:#8eaaa8}
 @media(max-width:700px){header{height:65px}.cards{gap:14px}.card{min-height:250px;padding:22px}iframe{height:calc(100dvh - 120px);min-height:520px}}
+
+.admin-area{margin:18px 0 0;padding:24px;border:1px solid #ffffff20;border-radius:18px;background:#0c1d29}
+.admin-area h2{margin:0 0 8px;font-size:22px}.admin-area p{color:#afc3cf;font-size:13px}
+.admin-area input{width:100%;max-width:380px;padding:12px;border-radius:9px;border:1px solid #ffffff35;background:#071923;color:white;margin:6px 0}
+.admin-area button{border:0;border-radius:9px;padding:11px 15px;background:#55d8c9;color:#071722;font-weight:900;margin:6px 6px 6px 0}
+.admin-list{display:grid;gap:8px;margin-top:16px}.admin-player{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid #ffffff1b;border-radius:10px;background:#102a35}
+.admin-muted{color:#9bb1c1;font-size:12px}.admin-status{color:#8ef5dc;font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -88,12 +95,71 @@ footer{color:#8eaaa8}
 <div class="gamebar"><strong id="gametitle">SPIEL</strong><div class="tools"><button class="small" onclick="reloadGame()">NEU LADEN</button><button class="small" onclick="showMenu()">ZURÜCK</button></div></div>
 <iframe id="gameframe" title="LernCampus Spiel" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
 </section>
+<section class="admin-area" id="adminArea">
+<h2>Admin-Bereich</h2>
+<p>Nur das festgelegte Admin-Konto kann die aktuelle Spielaktivität sehen.</p>
+<div id="adminLogin">
+<button type="button" onclick="adminLogin()">Admin-Anmeldung per E-Mail</button>
+<div class="admin-muted">Der sichere Anmeldelink wird an Nathans Admin-Adresse gesendet.</div>
+</div>
+<div id="adminDashboard" style="display:none">
+<div class="admin-status" id="adminStatus">Verbinde …</div>
+<div class="admin-list" id="adminPlayers"></div>
+<button type="button" onclick="refreshPlayers()">Aktualisieren</button>
+<button type="button" onclick="adminLogout()">Abmelden</button>
+</div>
+</section>
 <footer>LernCampus · Aether Defense: <a href="https://github.com/codexjdub/TowerDefense" target="_blank" rel="noopener">Projekt und Entwickler</a>.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const sbClient = window.supabase.createClient('https://mnquvazmphzrzkozqqql.supabase.co','sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg');
+const ADMIN_EMAIL = 'nathankri12@gmail.com';
+let presenceTimer = null;
+let presenceSession = null;
+let adminRefreshTimer = null;
+async function adminLogin(){
+ const {error}=await sbClient.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:window.location.href,shouldCreateUser:true}});
+ const status=document.getElementById('adminStatus');
+ status.textContent=error?'Anmeldung fehlgeschlagen: '+error.message:'Anmeldelink wurde an '+ADMIN_EMAIL+' gesendet. Bitte E-Mails prüfen.';
+ status.style.display='block';
+}
+async function renderAdmin(){
+ const {data:{session}}=await sbClient.auth.getSession();
+ const ok=!!session && (session.user.email||'').toLowerCase()===ADMIN_EMAIL;
+ document.getElementById('adminLogin').style.display=ok?'none':'block';
+ document.getElementById('adminDashboard').style.display=ok?'block':'none';
+ if(ok){refreshPlayers();if(!adminRefreshTimer)adminRefreshTimer=setInterval(refreshPlayers,10000)}
+ else if(adminRefreshTimer){clearInterval(adminRefreshTimer);adminRefreshTimer=null}
+}
+async function refreshPlayers(){
+ const status=document.getElementById('adminStatus'),list=document.getElementById('adminPlayers');
+ if(!list)return;
+ const cutoff=new Date(Date.now()-90000).toISOString();
+ const {data,error}=await sbClient.from('game_presence').select('session_id,player_name,game_name,last_seen').gte('last_seen',cutoff).order('last_seen',{ascending:false}).limit(300);
+ if(error){status.textContent='Fehler beim Laden: '+error.message;return}
+ const latest=new Map();(data||[]).forEach(p=>{if(!latest.has(p.session_id))latest.set(p.session_id,p)});
+ const players=[...latest.values()];
+ status.textContent=players.length+' Spieler gerade aktiv';
+ list.replaceChildren();
+ if(!players.length){const empty=document.createElement('div');empty.className='admin-muted';empty.textContent='Gerade spielt niemand.';list.appendChild(empty);return}
+ players.forEach(p=>{const row=document.createElement('div');row.className='admin-player';const name=document.createElement('strong');name.textContent=p.player_name;const game=document.createElement('span');game.textContent=p.game_name;const time=document.createElement('span');time.className='admin-muted';time.textContent='Zuletzt aktiv: '+new Date(p.last_seen).toLocaleTimeString('de-DE');row.append(name,game,time);list.appendChild(row)})
+}
+async function adminLogout(){await sbClient.auth.signOut();renderAdmin()}
+sbClient.auth.onAuthStateChange(()=>{renderAdmin()});
+async function startPresence(game){
+ if(presenceTimer)clearInterval(presenceTimer);
+ let playerName=localStorage.getItem('lernCampusPlayerName')||'';
+ if(!playerName){playerName=(prompt('Welchen Spielernamen möchtest du verwenden?')||'').trim().slice(0,24);if(!playerName)playerName='Spieler';localStorage.setItem('lernCampusPlayerName',playerName)}
+ presenceSession=crypto.randomUUID();
+ const ping=async()=>{await sbClient.from('game_presence').insert({session_id:presenceSession,player_name:playerName,game_name:game,last_seen:new Date().toISOString()})};
+ ping();presenceTimer=setInterval(ping,25000);
+}
+function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceSession=null}
+renderAdmin();
 let currentGame='';
-function openGame(file,title){currentGame=file;document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
-function showMenu(){document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';currentGame='';window.scrollTo(0,0)}
+function openGame(file,title){currentGame=file;startPresence(title);document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
+function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';currentGame='';window.scrollTo(0,0)}
 function reloadGame(){if(currentGame)document.getElementById('gameframe').src=currentGame}
 function toggleRequest(){const form=document.getElementById('requestForm');form.style.display=form.style.display==='block'?'none':'block';if(form.style.display==='block')document.getElementById('gameWish').focus()}
 async function sendRequest(){const field=document.getElementById('gameWish');const value=field.value.trim();const note=document.getElementById('requestNote');const button=document.getElementById('sendRequestBtn');if(!value){field.focus();return}button.disabled=true;button.textContent='WIRD GESENDET ...';note.className='request-note';note.style.display='none';try{const response=await fetch('https://mnquvazmphzrzkozqqql.supabase.co/rest/v1/game_requests',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg','Authorization':'Bearer sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg','Prefer':'return=minimal'},body:JSON.stringify({game_wish:value})});if(!response.ok)throw new Error('HTTP '+response.status);field.value='';note.textContent='Danke! Dein Spielwunsch wurde erfolgreich gesendet.';note.style.display='block'}catch(error){note.className='request-note error';note.textContent='Das Senden hat gerade nicht funktioniert. Bitte versuche es später erneut.';note.style.display='block'}finally{button.disabled=false;button.textContent='VORSCHLAG ABSENDEN'}}
