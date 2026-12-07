@@ -24,8 +24,16 @@ h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:12
 .gamebar strong{font-size:13px;letter-spacing:1px}.tools{display:flex;gap:8px}.small{border:1px solid #ffffff2c;border-radius:8px;background:#142a3b;color:#edf6fb;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer}
 iframe{display:block;width:100%;height:min(76vh,820px);min-height:540px;border:0;background:#07111d}
 footer{text-align:center;color:#7890a1;font-size:11px;margin-top:32px;letter-spacing:.4px}
+.request{margin:30px 0 0;padding:30px;border:1px solid #8ef5dc45;border-radius:22px;background:radial-gradient(ellipse at 85% 15%,#4bbda522,transparent 48%),linear-gradient(135deg,#102b36,#10261f);text-align:center;box-shadow:0 20px 55px #0004}
+.request h2{font-size:clamp(22px,4vw,30px);margin:0 0 9px}.request p{color:#b9ccce;margin:0 0 18px;font-size:14px}
+.request-btn{border:0;border-radius:12px;padding:14px 22px;background:linear-gradient(135deg,#9affdf,#3acdbd);color:#071722;font-weight:900;letter-spacing:.4px;cursor:pointer;box-shadow:0 4px 0 #167f7c,0 12px 24px #0005}
+.request-form{display:none;max-width:520px;margin:20px auto 0;text-align:left}
+.request-form label{display:block;color:#d9eeeb;font-size:13px;font-weight:700;margin-bottom:8px}
+.request-form textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #ffffff35;border-radius:12px;background:#071923;color:#f3f7fb;padding:13px;font:inherit;outline:none}
+.request-form textarea:focus{border-color:#7ef1d7}
+.request-form button{margin-top:10px;border:1px solid #ffffff35;border-radius:9px;background:#1c3944;color:#edf6fb;padding:11px 15px;font-weight:800;cursor:pointer}
+.request-note{display:none;color:#a8e8d9;font-size:13px;margin-top:12px}
 @media(max-width:700px){header{height:62px}.tag{display:none}.cards{grid-template-columns:1fr}.card{min-height:205px;padding:21px}.gamebar{height:54px}.small{padding:8px 9px}iframe{height:calc(100dvh - 130px);min-height:500px}main{padding-top:32px}}
-
 /* Premium game-selection lobby */
 body{background:radial-gradient(ellipse at 15% 0%,#2c6671 0,transparent 38%),radial-gradient(ellipse at 100% 15%,#315f43 0,transparent 34%),linear-gradient(145deg,#071722,#0a1d24 55%,#10251c)}
 header{height:82px;background:#07131de0;border-bottom:1px solid #a7e8d933;box-shadow:0 8px 30px #0004}
@@ -62,9 +70,19 @@ footer{color:#8eaaa8}
 <section class="cards" id="cards">
 <article class="card"><div><div class="number">01 / STRATEGIE</div><h2>Plants vs. Zombies</h2><p>Verteidige deinen Garten, setze Pflanzen clever ein und halte die Zombie-Wellen auf.</p></div><button class="play" onclick="openGame('plants-vs-zombies.html','PLANTS VS. ZOMBIES')">SPIEL STARTEN</button></article>
 <article class="card race"><div><div class="number">02 / 3D RACING</div><h2>Poly Track</h2><p>Rase über spektakuläre Strecken, meistere Loopings und Sprünge und baue im Streckeneditor deine eigenen Rennstrecken.</p></div><button class="play" onclick="openGame('poly-track/index.html','POLY TRACK')">SPIEL STARTEN</button></article>
-
-<article class="card" style="background:radial-gradient(ellipse at 82% 18%,#7356b9 0%,transparent 48%),linear-gradient(145deg,#28234b,#101b32)"><div><div class="number">03 / STRATEGIE</div><h2>Aether Defense</h2><p>Verteidige zwölf 3D-Inselkarten in fünf Landschaften. Sieben Turmtypen, drei Schwierigkeitsgrade, Bossgegner, Upgrades bis Level 3 und endlose Wellen warten auf dich.</p></div><button class="play" onclick="openGame('https://codexjdub.github.io/TowerDefense/','AETHER DEFENSE')">SPIEL STARTEN</button></article><article class="card jump" style="background:radial-gradient(ellipse at 82% 18%,#3e91b8 0%,transparent 48%),linear-gradient(145deg,#173e63,#111d39)"><div><div class="number">04 / JUMP & RUN</div><h2>Hopper: Sky Islands</h2><p>Springe durch 20 abwechslungsreiche Level über schwebende Inseln, sammle Münzen und weiche Gegnern aus. Mit flüssiger 2.5D-Grafik und Touch-Steuerung.</p></div><button class="play" onclick="openGame('https://hopper-platformer.vercel.app/','HOPPER: SKY ISLANDS')">SPIEL STARTEN</button></article>
-
+<article class="card" style="background:radial-gradient(ellipse at 82% 18%,#7356b9 0%,transparent 48%),linear-gradient(145deg,#28234b,#101b32)"><div><div class="number">03 / STRATEGIE</div><h2>Aether Defense</h2><p>Verteidige zwölf 3D-Inselkarten in fünf Landschaften. Sieben Turmtypen, drei Schwierigkeitsgrade, Bossgegner, Upgrades bis Level 3 und endlose Wellen warten auf dich.</p></div><button class="play" onclick="openGame('https://codexjdub.github.io/TowerDefense/','AETHER DEFENSE')">SPIEL STARTEN</button></article>
+<article class="card jump" style="background:radial-gradient(ellipse at 82% 18%,#3e91b8 0%,transparent 48%),linear-gradient(145deg,#173e63,#111d39)"><div><div class="number">04 / JUMP & RUN</div><h2>Hopper: Sky Islands</h2><p>Springe durch 20 abwechslungsreiche Level über schwebende Inseln, sammle Münzen und weiche Gegnern aus. Mit flüssiger 2.5D-Grafik und Touch-Steuerung.</p></div><button class="play" onclick="openGame('https://hopper-platformer.vercel.app/','HOPPER: SKY ISLANDS')">SPIEL STARTEN</button></article>
+</section>
+<section class="request" id="request">
+<h2>Du wünschst dir ein Spiel?</h2>
+<p>Schreib uns, welches Spiel du gerne auf LernCampus spielen würdest.</p>
+<button class="request-btn" type="button" onclick="toggleRequest()">SPIEL VORSCHLAGEN</button>
+<div class="request-form" id="requestForm">
+<label for="gameWish">Welches Spiel wünschst du dir?</label>
+<textarea id="gameWish" maxlength="500" placeholder="Schreib deinen Spielwunsch hier ..."></textarea>
+<button type="button" onclick="copyRequest()">VORSCHLAG KOPIEREN</button>
+<div class="request-note" id="requestNote">Dein Vorschlag wurde kopiert. Du kannst ihn jetzt an das LernCampus-Team schicken.</div>
+</div>
 </section>
 <section class="gameview" id="gameview">
 <div class="gamebar"><strong id="gametitle">SPIEL</strong><div class="tools"><button class="small" onclick="reloadGame()">NEU LADEN</button><button class="small" onclick="showMenu()">ZURÜCK</button></div></div>
@@ -74,9 +92,11 @@ footer{color:#8eaaa8}
 </main>
 <script>
 let currentGame='';
-function openGame(file,title){currentGame=file;document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
-function showMenu(){document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';currentGame='';window.scrollTo(0,0)}
+function openGame(file,title){currentGame=file;document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
+function showMenu(){document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';currentGame='';window.scrollTo(0,0)}
 function reloadGame(){if(currentGame)document.getElementById('gameframe').src=currentGame}
+function toggleRequest(){const form=document.getElementById('requestForm');form.style.display=form.style.display==='block'?'none':'block';if(form.style.display==='block')document.getElementById('gameWish').focus()}
+async function copyRequest(){const field=document.getElementById('gameWish');const value=field.value.trim();if(!value){field.focus();return}const message='Mein Spielwunsch für LernCampus: '+value;try{await navigator.clipboard.writeText(message)}catch(e){field.value=message;field.select();document.execCommand('copy');field.value=value}document.getElementById('requestNote').style.display='block'}
 </script>
 </body>
 </html>
