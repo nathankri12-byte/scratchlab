@@ -187,7 +187,7 @@ async function startPresence(game){
  const ping=async()=>{await sbClient.from('game_presence').insert({session_id:presenceSession,player_name:playerName,game_name:game,last_seen:new Date().toISOString()})};
  ping();presenceTimer=setInterval(ping,25000);
 }
-function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceSession=null}
+function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceSession=null;stopRewardTracking()}
  
 function stopRewardTracking(){if(rewardTimer)clearInterval(rewardTimer);rewardTimer=null;if(rewardRefreshTimer)clearInterval(rewardRefreshTimer);rewardRefreshTimer=null;}
 async function awardPlayMinute(){
