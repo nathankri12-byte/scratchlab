@@ -209,20 +209,25 @@ function showPlayerDetails(p){
 }
 function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok){stopPresence();stopRewardTracking();}else{loadRewards();}}
 async function sendGateLink(){const email=document.getElementById('gateEmail').value.trim();const status=document.getElementById('gateStatus');const button=document.getElementById('gateSend');status.className='';if(!email){status.textContent='Bitte gib deine E-Mail-Adresse ein.';return;}if(!sbClient){status.className='error';status.textContent='Die Anmeldung ist gerade nicht erreichbar. Bitte später erneut versuchen.';return;}button.disabled=true;button.textContent='WIRD GESENDET ...';const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname,shouldCreateUser:true}});button.disabled=false;button.textContent='ANMELDELINK SENDEN';if(error){status.className='error';status.textContent='Fehler: '+error.message;}else{status.textContent='Anmeldelink versendet. Öffne die E-Mail und klicke auf den Link. Danach wird der LernCampus freigeschaltet.';}}
-async function initializeAuth(){if(!sbClient){setAuthenticated(null);document.getElementById('gateStatus').textContent='Verbindung zum Anmeldesystem fehlgeschlagen. Bitte später erneut versuchen.';return;}const {data,error}=await sbClient.auth.getSession();if(error){setAuthenticated(null);document.getElementById('gateStatus').textContent='Sitzung konnte nicht geprüft werden. Bitte lade die Seite neu.';return;}setAuthenticated(data.session?.user||null);await renderAccount();await renderAdmin();}
-if(sbClient)sbClient.auth.onAuthStateChange((_event,session)=>{setAuthenticated(session?.user||null);setTimeout(()=>{renderAccount();renderAdmin();},0);if(pendingSuggestion&&session?.user){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
+async function initializeAuth(){if(!sbClient){setAuthenticated(null);document.getElementById('gateStatus').textContent='Verbindung zum Anmeldesystem fehlgeschlagen. Bitte später erneut versuchen.';return;}const {data,error}=await sbClient.auth.getSession();if(error){setAuthenticated(null);document.getElementById('gateStatus').textContent='Sitzung konnte nicht geprüft werden. Bitte lade die Seite neu.';return;}setAuthenticated(data.session?.user||null);await renderAccount();await renderAdmin();if(data.session?.user)await startPresence(currentGame?activeGameName:'LernCampus-Menü');}
+if(sbClient)sbClient.auth.onAuthStateChange((_event,session)=>{setAuthenticated(session?.user||null);setTimeout(()=>{renderAccount();renderAdmin();if(session?.user&&!presenceTimer)startPresence(currentGame?activeGameName:'LernCampus-Menü');},0);if(pendingSuggestion&&session?.user){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
 initializeAuth();
 async function startPresence(game){
  if(!sbClient)return;
  if(presenceTimer)clearInterval(presenceTimer);
- let playerName=localStorage.getItem('lernCampusPlayerName')||'';
- if(!playerName){playerName=(prompt('Welchen Spielernamen möchtest du verwenden?')||'').trim().slice(0,24);if(!playerName)playerName='Spieler';localStorage.setItem('lernCampusPlayerName',playerName)}
- activePlayerName=playerName;activeGameName=game;
  const user=await currentUser();if(!user)return;
+ let playerName=localStorage.getItem('lernCampusPlayerName')||'';
+ if(!playerName){
+  if(game==='LernCampus-Menü')playerName=(user.email||'Spieler').split('@')[0].slice(0,24);
+  else{playerName=(prompt('Welchen Spielernamen möchtest du verwenden?')||'').trim().slice(0,24);if(!playerName)playerName=(user.email||'Spieler').split('@')[0].slice(0,24);}
+  localStorage.setItem('lernCampusPlayerName',playerName||'Spieler');
+ }
+ activePlayerName=playerName||'Spieler';activeGameName=game;
+ await sbClient.rpc('register_player_profile',{p_player_name:activePlayerName});
  presenceSession=crypto.randomUUID();
- const ping=async()=>{await sbClient.from('game_presence').insert({session_id:presenceSession,user_id:user.id,player_name:playerName,game_name:game,last_seen:new Date().toISOString()})};
+ const ping=async()=>{await sbClient.from('game_presence').insert({session_id:presenceSession,user_id:user.id,player_name:activePlayerName,game_name:game,last_seen:new Date().toISOString()})};
  await ping();presenceTimer=setInterval(ping,25000);
- startRewardTracking();
+ if(currentGame)startRewardTracking();
 }
 function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceSession=null;stopRewardTracking()}
  
@@ -261,7 +266,7 @@ function renderRewards(){
 
 let currentGame='';
 async function openGame(file,title){if(!await currentUser()){setAuthenticated(null);return;}currentGame=file;activeGameName=title;startPresence(title);document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('rewardsArea').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
-function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';document.getElementById('rewardsArea').style.display='block';currentGame='';window.scrollTo(0,0)}
+function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';document.getElementById('rewardsArea').style.display='block';currentGame='';window.scrollTo(0,0);currentUser().then(user=>{if(user)startPresence('LernCampus-Menü')})}
 function reloadGame(){if(currentGame)document.getElementById('gameframe').src=currentGame}
 async function toggleRequest(){const form=document.getElementById('requestForm');form.style.display=form.style.display==='block'?'none':'block';if(form.style.display==='block')document.getElementById('gameWish').focus()}
 async function sendRequest(){const field=document.getElementById('gameWish');const value=field.value.trim();const note=document.getElementById('requestNote');const button=document.getElementById('sendRequestBtn');if(!value){field.focus();return}const user=await currentUser();if(!user){setAuthenticated(null);return}button.disabled=true;button.textContent='WIRD GESENDET ...';note.className='request-note';note.style.display='none';try{const {error}=await sbClient.from('game_requests').insert({game_wish:value,user_id:user?.id||null});if(error)throw error;field.value='';note.textContent='Danke! Dein Spielwunsch wurde erfolgreich gesendet.';note.style.display='block'}catch(error){note.className='request-note error';note.textContent='Das Senden hat gerade nicht funktioniert. Bitte versuche es später erneut.';note.style.display='block'}finally{button.disabled=false;button.textContent='VORSCHLAG ABSENDEN'}}
