@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<script src="/auth-guard.js"></script>
+<script src="auth-guard.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1420"><title>Schach – LernCampus</title>
 <style>
@@ -85,7 +85,9 @@ document.getElementById("mode").onchange=e=>{if(e.target.value==="online"){e.tar
 document.getElementById("level").disabled=true;
 function openPromotion(){const box=document.getElementById("promotion"),choices=document.getElementById("choices");choices.innerHTML="";for(const p of ["q","r","b","n"]){const btn=document.createElement("button");btn.textContent=symbols[game.turn()+p];btn.onclick=()=>{makeMove({from:selected,to:promotionMoves[0].to,promotion:p});box.classList.remove("open");promotionMoves=null};choices.appendChild(btn)}box.classList.add("open")}
 document.getElementById("new").onclick=()=>{matchFinished=false;document.getElementById("resultOverlay").classList.remove("open");if(mode==="online"){clockWhite=clockBlack=roomMinutes*60;stopClock();if(onlineRole==="w")startClock()}game.reset();selected=null;legal=[];last=null;ratedResultFen=null;message.textContent=mode==="bot"?"Neue Partie. Du beginnst mit Weiß.":"Neue Partie gestartet.";render()};
-document.getElementById("resultNewGame").onclick=()=>{document.getElementById("resultOverlay").classList.remove("open");document.getElementById("new").click()};\ndocument.getElementById("resign").onclick=()=>{if(matchFinished||game.game_over())return;const loser=mode==="online"?onlineRole:game.turn();const winner=loser==="w"?"b":"w";finishMatch(winner,(loser==="w"?"Weiß":"Schwarz")+" gibt auf · "+(winner==="w"?"Weiß":"Schwarz")+" gewinnt.")};\ndocument.getElementById("undo").onclick=()=>{if(mode==="bot"&&game.history().length>=2){game.undo();game.undo()}else game.undo();const h=game.history({verbose:true});const prev=h[h.length-1];last=prev?{from:prev.from,to:prev.to}:null;selected=null;legal=[];message.textContent="Letzter Zug zurückgenommen.";render()};
+document.getElementById("resultNewGame").onclick=()=>{document.getElementById("resultOverlay").classList.remove("open");document.getElementById("new").click()};
+document.getElementById("resign").onclick=()=>{if(matchFinished||game.game_over())return;const loser=mode==="online"?onlineRole:game.turn();const winner=loser==="w"?"b":"w";finishMatch(winner,(loser==="w"?"Weiß":"Schwarz")+" gibt auf · "+(winner==="w"?"Weiß":"Schwarz")+" gewinnt.")};
+document.getElementById("undo").onclick=()=>{if(mode==="bot"&&game.history().length>=2){game.undo();game.undo()}else game.undo();const h=game.history({verbose:true});const prev=h[h.length-1];last=prev?{from:prev.from,to:prev.to}:null;selected=null;legal=[];message.textContent="Letzter Zug zurückgenommen.";render()};
 document.getElementById("flip").onclick=()=>{flipped=!flipped;render()};
 document.getElementById("hint").onclick=()=>{showHints=!showHints;message.textContent=showHints?"Tipp: Entwickle Figuren, kontrolliere das Zentrum und bringe deinen König durch Rochade in Sicherheit.":"Zugvorschläge ausgeblendet.";};
 paintElo();render();
@@ -125,7 +127,8 @@ async function connectRoom(code,host,invitedMinutes){
   channel.on("presence",{event:"sync"},()=>{const count=Object.keys(channel.presenceState()).length;setOnlineStatus(count>1?"Gegner ist verbunden · Du spielst "+(onlineRole==="w"?"Weiß":"Schwarz"):"Raum "+code+" erstellt · Warte auf deinen Gegner …");if(host&&count>1){channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last,clockWhite,clockBlack,roomMinutes}});startClock()}});
   channel.on("broadcast",{event:"state_request"},()=>{if(host)channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})});
   channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;render()}});
-  channel.on("broadcast",{event:"result"},({payload})=>{if(payload&&payload.winner)finishMatch(payload.winner,payload.reason||"Partie beendet.",true)});\n  channel.on("broadcast",{event:"move"},({payload})=>{if(payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;clockWhite=payload.clockWhite??clockWhite;clockBlack=payload.clockBlack??clockBlack;roomMinutes=payload.roomMinutes||roomMinutes;applyingRemote=false;selected=null;legal=[];render();showClock()}});
+  channel.on("broadcast",{event:"result"},({payload})=>{if(payload&&payload.winner)finishMatch(payload.winner,payload.reason||"Partie beendet.",true)});
+  channel.on("broadcast",{event:"move"},({payload})=>{if(payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;clockWhite=payload.clockWhite??clockWhite;clockBlack=payload.clockBlack??clockBlack;roomMinutes=payload.roomMinutes||roomMinutes;applyingRemote=false;selected=null;legal=[];render();showClock()}});
   channel.subscribe(async state=>{
    if(state==="SUBSCRIBED"){
     try{await channel.track({name:playerName(),role:onlineRole});document.getElementById("roomCode").value=code;document.getElementById("copyInvite").disabled=false;setOnlineStatus(host?"Raum "+code+" ist bereit · "+roomMinutes+" Minuten pro Spieler · Du spielst Weiß":"Verbunden · Du spielst Schwarz");if(!host)channel.send({type:"broadcast",event:"state_request",payload:{}})}
