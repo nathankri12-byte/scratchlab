@@ -97,17 +97,12 @@ footer{color:#8eaaa8}
 <div class="gamebar"><strong id="gametitle">SPIEL</strong><div class="tools"><button class="small" onclick="reloadGame()">NEU LADEN</button><button class="small" onclick="showMenu()">ZURÜCK</button></div></div>
 <iframe id="gameframe" title="LernCampus Spiel" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
 </section>
-<section class="admin-area" id="adminArea">
-<h2>Admin-Bereich</h2>
-<p>Nur das festgelegte Admin-Konto kann die aktuelle Spielaktivität sehen.</p>
-<div id="adminLogin">
-<div class="admin-muted">Der Admin-Bereich wird automatisch freigeschaltet, wenn du oben über die normale Anmeldung mit dem Admin-Konto angemeldet bist.</div>
-</div>
-<div id="adminDashboard" style="display:none">
+<section class="admin-area" id="adminArea" style="display:none">
+<h2>Spielaktivität</h2>
+<div id="adminDashboard">
 <div class="admin-status" id="adminStatus">Verbinde …</div>
 <div class="admin-list" id="adminPlayers"></div>
 <button type="button" onclick="refreshPlayers()">Aktualisieren</button>
-<button type="button" onclick="adminLogout()">Abmelden</button>
 </div>
 </section>
 <footer>LernCampus · Aether Defense: <a href="https://github.com/codexjdub/TowerDefense" target="_blank" rel="noopener">Projekt und Entwickler</a>.</footer>
@@ -128,8 +123,7 @@ async function accountLogout(){await sbClient.auth.signOut();document.getElement
 async function renderAdmin(){
  const {data:{session}}=await sbClient.auth.getSession();
  const ok=!!session && (session.user.email||'').toLowerCase()===ADMIN_EMAIL;
- document.getElementById('adminLogin').style.display=ok?'none':'block';
- document.getElementById('adminDashboard').style.display=ok?'block':'none';
+ document.getElementById('adminArea').style.display=ok?'block':'none';
  if(ok){refreshPlayers();if(!adminRefreshTimer)adminRefreshTimer=setInterval(refreshPlayers,10000)}
  else if(adminRefreshTimer){clearInterval(adminRefreshTimer);adminRefreshTimer=null}
 }
@@ -146,7 +140,6 @@ async function refreshPlayers(){
  if(!players.length){const empty=document.createElement('div');empty.className='admin-muted';empty.textContent='Gerade spielt niemand.';list.appendChild(empty);return}
  players.forEach(p=>{const row=document.createElement('div');row.className='admin-player';const name=document.createElement('strong');name.textContent=p.player_name;const game=document.createElement('span');game.textContent=p.game_name;const time=document.createElement('span');time.className='admin-muted';time.textContent='Zuletzt aktiv: '+new Date(p.last_seen).toLocaleTimeString('de-DE');row.append(name,game,time);list.appendChild(row)})
 }
-async function adminLogout(){await sbClient.auth.signOut();renderAdmin()}
 sbClient.auth.onAuthStateChange(()=>{renderAccount();renderAdmin();if(pendingSuggestion){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
 renderAccount();
 async function startPresence(game){
