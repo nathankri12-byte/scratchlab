@@ -112,18 +112,19 @@ footer{color:#8eaaa8}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sbClient = window.supabase.createClient('https://mnquvazmphzrzkozqqql.supabase.co','sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg');
+const sbClient = window.supabase?.createClient ? window.supabase.createClient('https://mnquvazmphzrzkozqqql.supabase.co','sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg') : null;
 const ADMIN_EMAIL = 'nathankri12@gmail.com';
 let presenceTimer = null;
 let presenceSession = null;
 let adminRefreshTimer = null;
 let pendingSuggestion = false;
-async function currentUser(){const {data:{user}}=await sbClient.auth.getUser();return user||null}
+async function currentUser(){if(!sbClient)return null;const {data:{user}}=await sbClient.auth.getUser();return user||null}
 function toggleAccountPanel(){const p=document.getElementById("accountPanel");p.style.display=p.style.display==="block"?"none":"block";if(p.style.display==="block")document.getElementById("accountEmail").focus()}
 async function renderAccount(){const user=await currentUser();const label=document.getElementById("accountLabel"),button=document.getElementById("accountButton");const login=document.getElementById("accountLogin"),signed=document.getElementById("accountSigned");if(user){label.textContent=user.email||"Angemeldet";button.textContent="KONTO";login.style.display="none";signed.style.display="block";document.getElementById("accountSignedText").textContent="Angemeldet als "+(user.email||"Benutzer")+".";}else{label.textContent="Gastmodus";button.textContent="ANMELDEN";login.style.display="block";signed.style.display="none";}}
-async function sendAccountLink(){const email=document.getElementById("accountEmail").value.trim();const status=document.getElementById("accountStatus");if(!email){status.textContent="Bitte gib deine E-Mail-Adresse ein.";return;}const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:'https://garden-guardians-b8kw.onrender.com',shouldCreateUser:true}});status.textContent=error?"Fehler: "+error.message:"Wir haben dir einen Anmeldelink geschickt. Öffne ihn in dieser E-Mail.";}
-async function accountLogout(){await sbClient.auth.signOut();document.getElementById("accountStatus").textContent="Du bist abgemeldet.";renderAccount();}
+async function sendAccountLink(){if(!sbClient){document.getElementById('accountStatus').textContent='Anmeldung gerade nicht verfügbar. Spiele funktionieren trotzdem.';return;}const email=document.getElementById("accountEmail").value.trim();const status=document.getElementById("accountStatus");if(!email){status.textContent="Bitte gib deine E-Mail-Adresse ein.";return;}const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:'https://garden-guardians-b8kw.onrender.com',shouldCreateUser:true}});status.textContent=error?"Fehler: "+error.message:"Wir haben dir einen Anmeldelink geschickt. Öffne ihn in dieser E-Mail.";}
+async function accountLogout(){if(!sbClient)return;await sbClient.auth.signOut();document.getElementById("accountStatus").textContent="Du bist abgemeldet.";renderAccount();}
 async function renderAdmin(){
+ if(!sbClient){document.getElementById('adminArea').style.display='none';return;}
  const {data:{session}}=await sbClient.auth.getSession();
  const ok=!!session && (session.user.email||'').toLowerCase()===ADMIN_EMAIL;
  document.getElementById('adminArea').style.display=ok?'block':'none';
@@ -131,6 +132,7 @@ async function renderAdmin(){
  else if(adminRefreshTimer){clearInterval(adminRefreshTimer);adminRefreshTimer=null}
 }
 async function refreshPlayers(){
+ if(!sbClient)return;
  const status=document.getElementById('adminStatus'),list=document.getElementById('adminPlayers');
  if(!list)return;
  const cutoff=new Date(Date.now()-90000).toISOString();
@@ -143,9 +145,10 @@ async function refreshPlayers(){
  if(!players.length){const empty=document.createElement('div');empty.className='admin-muted';empty.textContent='Gerade spielt niemand.';list.appendChild(empty);return}
  players.forEach(p=>{const row=document.createElement('div');row.className='admin-player';const name=document.createElement('strong');name.textContent=p.player_name;const game=document.createElement('span');game.textContent=p.game_name;const time=document.createElement('span');time.className='admin-muted';time.textContent='Zuletzt aktiv: '+new Date(p.last_seen).toLocaleTimeString('de-DE');row.append(name,game,time);list.appendChild(row)})
 }
-sbClient.auth.onAuthStateChange(()=>{renderAccount();renderAdmin();if(pendingSuggestion){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
+if(sbClient)sbClient.auth.onAuthStateChange(()=>{renderAccount();renderAdmin();if(pendingSuggestion){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
 renderAccount();
 async function startPresence(game){
+ if(!sbClient)return;
  if(presenceTimer)clearInterval(presenceTimer);
  let playerName=localStorage.getItem('lernCampusPlayerName')||'';
  if(!playerName){playerName=(prompt('Welchen Spielernamen möchtest du verwenden?')||'').trim().slice(0,24);if(!playerName)playerName='Spieler';localStorage.setItem('lernCampusPlayerName',playerName)}
