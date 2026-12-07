@@ -9,11 +9,11 @@
   function returnToCampus() {
     try {
       if (window.top && window.top !== window.self) {
-        window.top.location.replace("/");
+        window.top.location.replace(new URL("index.html", window.location.href).href);
         return;
       }
     } catch (_) {}
-    window.location.replace("/");
+    window.location.replace(new URL("index.html", window.location.href).href);
   }
 
   const loader = document.createElement("script");
