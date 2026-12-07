@@ -94,7 +94,7 @@ const SUPABASE_KEY="sb_publishable_uRgpNfVBgpv2FASaHeCnGw_BqMjHlMg";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 function setOnlineStatus(t){document.getElementById("onlineStatus").textContent=t}
 const nameInput=document.getElementById("playerName");nameInput.value=savedPlayerName;
-nameInput.addEventListener("change",()=>{const n=nameInput.value.trim().replace(/\\s+/g," ").slice(0,24);nameInput.value=n;localStorage.setItem("lernCampusChessName",n);if(lobbyChannel)lobbyChannel.track({name:n.toLowerCase()})});
+nameInput.addEventListener("change",()=>{const n=nameInput.value.trim().replace(/\\s+/g," ").slice(0,24);nameInput.value=n;localStorage.setItem("lernCampusChessName",n);if(lobbyChannel)lobbyChannel.track({name:n.toLowerCase()});else setupLobby()});
 function playerName(){const n=nameInput.value.trim().replace(/\\s+/g," ").slice(0,24);if(!n){setOnlineStatus("Bitte zuerst deinen festen Spielernamen eintragen.");nameInput.focus();return ""}nameInput.value=n;localStorage.setItem("lernCampusChessName",n);return n}
 function showClock(){let a=Math.max(0,Math.ceil(clockWhite)),b=Math.max(0,Math.ceil(clockBlack));status.textContent=(game.turn()==="w"?"Weiß":"Schwarz")+" am Zug · "+Math.floor(a/60)+":"+String(a%60).padStart(2,"0")+" / "+Math.floor(b/60)+":"+String(b%60).padStart(2,"0")}
 function stopClock(){if(clockTimer){clearInterval(clockTimer);clockTimer=null}clockStarted=false}
@@ -117,7 +117,7 @@ async function connectRoom(code,host,invitedMinutes){
   game.reset();selected=null;legal=[];last=null;render();
   const channel=supabaseClient.channel("chess-"+code,{config:{presence:{key:playerId},broadcast:{self:false}}});
   onlineChannel=channel;
-  channel.on("presence",{event:"sync"},()=>{const count=Object.keys(channel.presenceState()).length;setOnlineStatus(count>1?"Gegner ist verbunden · Du spielst "+(onlineRole==="w"?"Weiß":"Schwarz"):"Raum "+code+" erstellt · Warte auf deinen Gegner …");if(host&&count>1)channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})});
+  channel.on("presence",{event:"sync"},()=>{const count=Object.keys(channel.presenceState()).length;setOnlineStatus(count>1?"Gegner ist verbunden · Du spielst "+(onlineRole==="w"?"Weiß":"Schwarz"):"Raum "+code+" erstellt · Warte auf deinen Gegner …");if(host&&count>1){channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last,clockWhite,clockBlack,roomMinutes}});startClock()}});
   channel.on("broadcast",{event:"state_request"},()=>{if(host)channel.send({type:"broadcast",event:"state",payload:{fen:game.fen(),last}})});
   channel.on("broadcast",{event:"state"},({payload})=>{if(!host&&payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;render()}});
   channel.on("broadcast",{event:"move"},({payload})=>{if(payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;clockWhite=payload.clockWhite??clockWhite;clockBlack=payload.clockBlack??clockBlack;roomMinutes=payload.roomMinutes||roomMinutes;applyingRemote=false;selected=null;legal=[];render();showClock()}});
