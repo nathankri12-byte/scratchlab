@@ -16,17 +16,17 @@
 #hint{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#e5edff;background:#15213ac9;border:1px solid #ffffff22;border-radius:99px;padding:9px 15px;font-size:12px;letter-spacing:.04em;box-shadow:0 5px 20px #0004}
 #toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-10px) scale(.9);opacity:0;background:#fff;color:#15213a;padding:14px 22px;border-radius:18px;font-weight:1000;font-size:clamp(20px,5vw,34px);box-shadow:0 15px 50px #0006;transition:.3s}
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#0b1230aa,#0b1230dd);backdrop-filter:blur(8px);pointer-events:auto}
-.panel{width:min(88%,440px);padding:30px 24px;text-align:center;border-radius:28px;background:linear-gradient(145deg,#263d70ed,#17213fee);border:1px solid #ffffff35;box-shadow:0 30px 90px #0008,inset 0 1px #ffffff30}
+#overlay{position:absolute;z-index:1000;inset:0;display:flex;pointer-events:auto;align-items:center;justify-content:center;background:linear-gradient(#0b1230aa,#0b1230dd);backdrop-filter:blur(8px);pointer-events:auto}
+.panel{position:relative;z-index:1001;pointer-events:auto;width:min(88%,440px);padding:30px 24px;text-align:center;border-radius:28px;background:linear-gradient(145deg,#263d70ed,#17213fee);border:1px solid #ffffff35;box-shadow:0 30px 90px #0008,inset 0 1px #ffffff30}
 .logo{font-size:clamp(36px,10vw,62px);font-weight:1000;letter-spacing:-.07em;background:linear-gradient(180deg,#c8ff85,#59d65d 65%,#239c5d);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:0 10px 35px #42e87a35}
-.panel p{color:#d4def7;line-height:1.55}.primary{border:0;border-radius:16px;padding:15px 28px;background:linear-gradient(135deg,#a8f36e,#43d58a);color:#103b32;font-size:16px;font-weight:1000;box-shadow:0 8px 0 #258d67,0 16px 30px #0004}
+.panel p{color:#d4def7;line-height:1.55}.primary{position:relative;z-index:1002;pointer-events:auto;touch-action:manipulation;cursor:pointer;border:0;border-radius:16px;padding:15px 28px;background:linear-gradient(135deg,#a8f36e,#43d58a);color:#103b32;font-size:16px;font-weight:1000;box-shadow:0 8px 0 #258d67,0 16px 30px #0004}
 .small{color:#b6c8ed;font-size:12px;margin-top:18px}
 @media(min-width:700px){.top{padding:24px 34px}}
 </style></head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud"><div class="top"><div class="pill"><div id="level">SÜSSIGKEITEN-ABENTEUER</div><div style="font-size:18px">LEVEL <span id="levelNo">01</span></div></div><div class="pill" id="stars">☆ ☆ ☆</div></div><div id="hint">Schneide alle Seile durch · Sammle ★★★</div><div id="toast"></div><div id="actions"><button class="action" id="bubble" disabled>◯ Blase</button><button class="action" id="restart">↻ Neustart</button><button class="action" id="sound">♫ Ton an</button></div></div>
-<div id="overlay"><div class="panel"><div class="logo">OM NOM</div><p>40 Level mit steigender Schwierigkeit! Schneide Seile durch, sammle immer alle drei Sterne und nutze ab Level 4 die Blase: Sie lässt die Süßigkeit schweben – tippe sie zum Platzen an.</p><button class="primary" id="start">ABENTEUER STARTEN</button><div class="small">Für Touchscreens optimiert · LernCampus</div></div></div>
+<div id="overlay"><div class="panel"><div class="logo">OM NOM</div><p>40 Level mit steigender Schwierigkeit! Schneide Seile durch, sammle immer alle drei Sterne und nutze ab Level 4 die Blase: Sie lässt die Süßigkeit schweben – tippe sie zum Platzen an.</p><button type="button" class="primary" id="start">ABENTEUER STARTEN</button><div class="small">Für Touchscreens optimiert · LernCampus</div></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,scale=1,ox=0,oy=0;
@@ -78,7 +78,7 @@ function point(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left
 canvas.addEventListener('pointerdown',e=>{if(!started)return;let p=point(e);if(world.bubble&&Math.hypot(p.x-world.bubble.x,p.y-world.bubble.y)<36*scale){world.bubble=null;burst(p.x,p.y,'#b9f4ff',24);showToast('BLASE GEPLATZT!');return}swipe={...p,cx:p.x,cy:p.y};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!swipe)return;let p=point(e);swipe.cx=p.x;swipe.cy=p.y;cutAt(swipe,p);swipe={...p,cx:p.x,cy:p.y}});
 canvas.addEventListener('pointerup',()=>swipe=null);canvas.addEventListener('pointercancel',()=>swipe=null);
-$('start').onclick=()=>{$('overlay').style.display='none';started=true;level=0;initLevel()};
+function startGame(e){if(e){e.preventDefault();e.stopPropagation()}$('overlay').style.display='none';started=true;level=0;initLevel();} $('start').addEventListener('click',startGame);$('start').addEventListener('pointerup',e=>{if(!started)startGame(e)});
 $('restart').onclick=()=>{if(started)initLevel()};$('bubble').onclick=()=>{if(!started||$('bubble').disabled)return;let c=world.candy;world.bubble={x:c.x,y:c.y};world.bubbleUsed=true;updateHUD();showToast('BLASE AKTIV! Tippe sie zum Platzen');};
 $('sound').onclick=()=>{$('sound').textContent=muted?'♫ Ton aus':'♫ Ton an';muted=!muted};
 initLevel();requestAnimationFrame(loop);
