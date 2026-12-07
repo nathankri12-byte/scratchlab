@@ -99,7 +99,7 @@ async function connectRoom(code,host){
  try{
   if(onlineChannel){await supabaseClient.removeChannel(onlineChannel);onlineChannel=null}
   onlineRoom=code;onlineRole=host?"w":"b";mode="online";document.getElementById("mode").value="online";document.getElementById("level").disabled=true;
-  document.getElementById("roomCode").value=code;document.getElementById("copyInvite").disabled=true;
+  
   game.reset();selected=null;legal=[];last=null;render();
   const channel=supabaseClient.channel("chess-"+code,{config:{presence:{key:playerId},broadcast:{self:false}}});
   onlineChannel=channel;
@@ -109,9 +109,9 @@ async function connectRoom(code,host){
   channel.on("broadcast",{event:"move"},({payload})=>{if(payload&&payload.fen){applyingRemote=true;game.load(payload.fen);last=payload.last||null;applyingRemote=false;selected=null;legal=[];render()}});
   channel.subscribe(async state=>{
    if(state==="SUBSCRIBED"){
-    try{await channel.track({name:(document.getElementById("playerName").value||"Spieler").trim().slice(0,24)||"Spieler",role:onlineRole});document.getElementById("copyInvite").disabled=false;setOnlineStatus(host?"Raum "+code+" ist bereit · Du spielst Weiß · Teile den Einladungslink":"Verbunden · Du spielst Schwarz");if(!host)channel.send({type:"broadcast",event:"state_request",payload:{}})}
+    try{await channel.track({name:(document.getElementById("playerName").value||"Spieler").trim().slice(0,24)||"Spieler",role:onlineRole});setOnlineStatus(host?"Raum "+code+" ist bereit · Du spielst Weiß · Teile den Einladungslink":"Verbunden · Du spielst Schwarz");if(!host)channel.send({type:"broadcast",event:"state_request",payload:{}})}
     catch(err){setOnlineStatus("Raum konnte nicht aktiviert werden: "+(err.message||"Unbekannter Fehler"))}
-   }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"||state==="CLOSED"){setOnlineStatus("Verbindung fehlgeschlagen ("+state+"). Bitte erneut versuchen.");document.getElementById("copyInvite").disabled=true}
+   }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"||state==="CLOSED"){setOnlineStatus("Verbindung fehlgeschlagen ("+state+"). Bitte erneut versuchen.");}
   });
   return true;
  }catch(err){setOnlineStatus("Fehler beim Erstellen des Raums: "+(err.message||"Bitte erneut versuchen."));return false}
