@@ -89,6 +89,13 @@ body.authenticated #authGate{display:none}
 <header><div class="logo">LERN<span>CAMPUS</span></div><div class="account-tools"><span id="accountLabel">Gastmodus</span><button type="button" id="accountButton" onclick="toggleAccountPanel()">ANMELDEN</button></div><div class="tag">LERNEN · ENTDECKEN · SPIELEN</div></header>
 <main>
 <section class="admin-area" id="accountPanel" style="display:none;margin-bottom:24px"><h2>Dein LernCampus-Konto</h2><p>Du bist mit deinem LernCampus-Konto angemeldet. Hier kannst du dich abmelden oder dein Konto wechseln.</p><div id="accountLogin"><input id="accountEmail" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse"><br><button type="button" onclick="sendAccountLink()">MAGIC-LINK SENDEN</button></div><div id="accountSigned" style="display:none"><div class="admin-status" id="accountSignedText"></div><button type="button" onclick="accountLogout()">ABMELDEN</button></div><div class="admin-status" id="accountStatus" aria-live="polite"></div></section>
+<section class="admin-area" id="rewardsArea" style="margin:0 0 24px">
+<h2>Dein Spieler-Level</h2><p>Spielzeit über alle LernCampus-Spiele hinweg zählt gemeinsam. Alle 2 aktiven Spielstunden steigst du ein Level auf.</p>
+<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div id="rewardLevel" style="font-size:38px;font-weight:950;color:#8ef5dc">Level 1</div><div class="admin-muted" id="rewardHours">0 Stunden Spielzeit</div></div><div class="admin-muted" id="rewardNext">Noch 2 Stunden bis Level 2</div></div>
+<div style="height:10px;background:#071923;border-radius:20px;overflow:hidden;margin:14px 0"><div id="rewardProgress" style="height:100%;width:0;background:linear-gradient(90deg,#3acdbd,#9affdf);border-radius:20px;transition:width .3s"></div></div>
+<h3 style="margin:22px 0 10px">Freischaltungen</h3><div id="rewardList" class="admin-list"></div>
+<div class="admin-muted" style="margin-top:12px">Die Spielzeit wird nur gezählt, solange ein Spiel geöffnet und der LernCampus-Tab aktiv ist.</div>
+</section>
 <section class="intro" id="intro"><div class="eyebrow">Deine Spielwelt</div><h1>Wähle dein Spiel.</h1><p>Eine ganze Sammlung unterschiedlicher Spiele – direkt hier auf LernCampus oder im Browser. Wähle ein Spiel und starte sofort.</p></section>
 <section class="cards" id="cards">
 <article class="card chess" style="background:radial-gradient(ellipse at 82% 18%,#b49a54 0%,transparent 48%),linear-gradient(145deg,#4b3b22,#17291f)"><div><div class="number">05 / DENKSPORT</div><h2>Schach</h2><p>Spiele gegen den Computer, zu zweit an einem Gerät oder online gegen Freunde mit Einladungslink.</p></div><button class="play" onclick="openGame('chess.html','SCHACH')">SPIEL STARTEN</button></article>
@@ -134,6 +141,10 @@ let presenceTimer = null;
 let presenceSession = null;
 let adminRefreshTimer = null;
 let pendingSuggestion = false;
+let rewardTimer = null;
+let rewardRefreshTimer = null;
+let rewardMinutes = 0;
+const rewardMilestones = [{level:2,name:'Bronze-Spielerrahmen'},{level:5,name:'Neue Profilfarbe'},{level:10,name:'Silber-Spielerrahmen'},{level:15,name:'Titel: Stammspieler'},{level:20,name:'Gold-Spielerrahmen'},{level:30,name:'Exklusive Skins'},{level:50,name:'Legendärer Spielerrahmen'},{level:100,name:'Titel: LernCampus-Legende'}];
 async function currentUser(){if(!sbClient)return null;const {data:{user}}=await sbClient.auth.getUser();return user||null}
 function toggleAccountPanel(){const p=document.getElementById("accountPanel");p.style.display=p.style.display==="block"?"none":"block";if(p.style.display==="block")document.getElementById("accountEmail").focus()}
 async function renderAccount(){const user=await currentUser();const label=document.getElementById("accountLabel"),button=document.getElementById("accountButton");const login=document.getElementById("accountLogin"),signed=document.getElementById("accountSigned");if(user){label.textContent=user.email||"Angemeldet";button.textContent="KONTO";login.style.display="none";signed.style.display="block";document.getElementById("accountSignedText").textContent="Angemeldet als "+(user.email||"Benutzer")+".";}else{label.textContent="Gastmodus";button.textContent="ANMELDEN";login.style.display="block";signed.style.display="none";}}
@@ -161,13 +172,14 @@ async function refreshPlayers(){
  if(!players.length){const empty=document.createElement('div');empty.className='admin-muted';empty.textContent='Gerade spielt niemand.';list.appendChild(empty);return}
  players.forEach(p=>{const row=document.createElement('div');row.className='admin-player';const name=document.createElement('strong');name.textContent=p.player_name;const game=document.createElement('span');game.textContent=p.game_name;const time=document.createElement('span');time.className='admin-muted';time.textContent='Zuletzt aktiv: '+new Date(p.last_seen).toLocaleTimeString('de-DE');row.append(name,game,time);list.appendChild(row)})
 }
-function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok)stopPresence();}
+function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok){stopPresence();stopRewardTracking();}else{loadRewards();}}
 async function sendGateLink(){const email=document.getElementById('gateEmail').value.trim();const status=document.getElementById('gateStatus');const button=document.getElementById('gateSend');status.className='';if(!email){status.textContent='Bitte gib deine E-Mail-Adresse ein.';return;}if(!sbClient){status.className='error';status.textContent='Die Anmeldung ist gerade nicht erreichbar. Bitte später erneut versuchen.';return;}button.disabled=true;button.textContent='WIRD GESENDET ...';const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname,shouldCreateUser:true}});button.disabled=false;button.textContent='ANMELDELINK SENDEN';if(error){status.className='error';status.textContent='Fehler: '+error.message;}else{status.textContent='Anmeldelink versendet. Öffne die E-Mail und klicke auf den Link. Danach wird der LernCampus freigeschaltet.';}}
 async function initializeAuth(){if(!sbClient){setAuthenticated(null);document.getElementById('gateStatus').textContent='Verbindung zum Anmeldesystem fehlgeschlagen. Bitte später erneut versuchen.';return;}const {data,error}=await sbClient.auth.getSession();if(error){setAuthenticated(null);document.getElementById('gateStatus').textContent='Sitzung konnte nicht geprüft werden. Bitte lade die Seite neu.';return;}setAuthenticated(data.session?.user||null);await renderAccount();await renderAdmin();}
 if(sbClient)sbClient.auth.onAuthStateChange((_event,session)=>{setAuthenticated(session?.user||null);setTimeout(()=>{renderAccount();renderAdmin();},0);if(pendingSuggestion&&session?.user){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
 initializeAuth();
 async function startPresence(game){
  if(!sbClient)return;
+ startRewardTracking();
  if(presenceTimer)clearInterval(presenceTimer);
  let playerName=localStorage.getItem('lernCampusPlayerName')||'';
  if(!playerName){playerName=(prompt('Welchen Spielernamen möchtest du verwenden?')||'').trim().slice(0,24);if(!playerName)playerName='Spieler';localStorage.setItem('lernCampusPlayerName',playerName)}
@@ -176,6 +188,40 @@ async function startPresence(game){
  ping();presenceTimer=setInterval(ping,25000);
 }
 function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceSession=null}
+ 
+function stopRewardTracking(){if(rewardTimer)clearInterval(rewardTimer);rewardTimer=null;if(rewardRefreshTimer)clearInterval(rewardRefreshTimer);rewardRefreshTimer=null;}
+async function awardPlayMinute(){
+ if(!sbClient||!currentGame||document.visibilityState!=='visible')return;
+ const {error}=await sbClient.rpc('award_play_minute');
+ if(!error)loadRewards();
+}
+function startRewardTracking(){
+ stopRewardTracking();
+ awardPlayMinute();
+ rewardTimer=setInterval(awardPlayMinute,60000);
+ document.addEventListener('visibilitychange',onRewardVisibility);
+}
+function onRewardVisibility(){if(document.visibilityState==='visible'&&currentGame)awardPlayMinute();}
+async function loadRewards(){
+ if(!sbClient)return;
+ const user=await currentUser();if(!user)return;
+ const {data,error}=await sbClient.from('player_progress').select('total_minutes').eq('user_id',user.id).maybeSingle();
+ if(error)return;
+ rewardMinutes=data?.total_minutes||0;
+ renderRewards();
+}
+function renderRewards(){
+ const level=Math.floor(rewardMinutes/120)+1;
+ const into=rewardMinutes%120,remaining=120-into;
+ const hours=Math.floor(rewardMinutes/60),mins=rewardMinutes%60;
+ document.getElementById('rewardLevel').textContent='Level '+level;
+ document.getElementById('rewardHours').textContent=hours+' Std. '+mins+' Min. Spielzeit';
+ document.getElementById('rewardNext').textContent='Noch '+remaining+' Minuten bis Level '+(level+1);
+ document.getElementById('rewardProgress').style.width=(into/120*100)+'%';
+ const list=document.getElementById('rewardList');list.replaceChildren();
+ rewardMilestones.forEach(item=>{const row=document.createElement('div');row.className='admin-player';const name=document.createElement('strong');name.textContent='Level '+item.level+' · '+item.name;const state=document.createElement('span');state.className='admin-muted';state.textContent=level>=item.level?'FREIGESCHALTET':'Noch '+(item.level-level)+' Level';row.append(name,state);list.appendChild(row);});
+}
+
 let currentGame='';
 async function openGame(file,title){if(!await currentUser()){setAuthenticated(null);return;}currentGame=file;startPresence(title);document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
 function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';currentGame='';window.scrollTo(0,0)}
