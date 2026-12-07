@@ -82,7 +82,7 @@ body.authenticated #authGate{display:none}
 .auth-card button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:11px;background:linear-gradient(135deg,#9affdf,#3acdbd);color:#071722;font-weight:900;letter-spacing:.5px;cursor:pointer}
 #gateStatus{min-height:22px;margin-top:14px;color:#a8e8d9;font-size:13px;line-height:1.5}#gateStatus.error{color:#ffaaa8}
 .auth-foot{margin-top:22px;padding-top:16px;border-top:1px solid #ffffff18;color:#8ea9b0;font-size:11px}
-</style>
+.admin-player{align-items:center;text-align:left;width:100%;cursor:pointer;color:#f3f7fb;font:inherit}.admin-player:hover{border-color:#7ef1d7}.admin-player .player-name{font-weight:900}.player-state{font-size:11px;font-weight:900;letter-spacing:.7px}.player-state.online{color:#7ef1d7}.player-state.offline{color:#a7b5c0}.admin-player-details{margin-top:16px;padding:20px;border:1px solid #7ef1d755;border-radius:14px;background:linear-gradient(145deg,#102b36,#0a1924)}.admin-player-details h3{margin:0 0 6px;font-size:21px}.admin-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.admin-detail-stat{padding:12px;border:1px solid #ffffff18;border-radius:10px;background:#071923}.admin-detail-stat span{display:block;color:#9bb1c1;font-size:11px}.admin-detail-stat strong{display:block;margin-top:5px;font-size:17px}.admin-game-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:13px}@media(max-width:600px){.admin-detail-grid{grid-template-columns:1fr 1fr}.admin-player-details{padding:14px}}</style>
 </head>
 <body>
 <div id="authGate"><section class="auth-card"><div class="auth-kicker">LERN<span>CAMPUS</span></div><h1>Anmelden, um fortzufahren</h1><p>Der LernCampus ist nur mit einem bestätigten E-Mail-Konto zugänglich. Du erhältst einen sicheren Anmeldelink per E-Mail.</p><label for="gateEmail">E-Mail-Adresse</label><input id="gateEmail" type="email" autocomplete="email" placeholder="name@beispiel.de"><button id="gateSend" type="button" onclick="sendGateLink()">ANMELDELINK SENDEN</button><div id="gateStatus" role="status" aria-live="polite"></div><div class="auth-foot">Dein Lernfortschritt und deine Spiele bleiben erhalten.</div></section></div>
@@ -124,11 +124,13 @@ body.authenticated #authGate{display:none}
 <iframe id="gameframe" title="LernCampus Spiel" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
 </section>
 <section class="admin-area" id="adminArea" style="display:none">
-<h2>Spielaktivität</h2>
+<h2>Spielerübersicht</h2>
+<p>Alle registrierten Spieler, ihr Online-Status und ihre gesamte Spielzeit.</p>
 <div id="adminDashboard">
-<div class="admin-status" id="adminStatus">Verbinde …</div>
+<div class="admin-status" id="adminStatus">Spielerdaten werden geladen …</div>
 <div class="admin-list" id="adminPlayers"></div>
 <button type="button" onclick="refreshPlayers()">Aktualisieren</button>
+<div id="adminPlayerDetails" class="admin-player-details" style="display:none"></div>
 </div>
 </section>
 <footer>LernCampus · Aether Defense: <a href="https://github.com/codexjdub/TowerDefense" target="_blank" rel="noopener">Projekt und Entwickler</a>.</footer>
@@ -139,6 +141,8 @@ const sbClient = window.supabase?.createClient ? window.supabase.createClient('h
 const ADMIN_EMAIL = 'nathankri12@gmail.com';
 let presenceTimer = null;
 let presenceSession = null;
+let activePlayerName = 'Spieler';
+let activeGameName = '';
 let adminRefreshTimer = null;
 let pendingSuggestion = false;
 let rewardTimer = null;
@@ -158,19 +162,50 @@ async function renderAdmin(){
  if(ok){refreshPlayers();if(!adminRefreshTimer)adminRefreshTimer=setInterval(refreshPlayers,10000)}
  else if(adminRefreshTimer){clearInterval(adminRefreshTimer);adminRefreshTimer=null}
 }
+function formatPlayTime(total){const minutes=Number(total)||0;return Math.floor(minutes/60)+' Std. '+(minutes%60)+' Min.'}
+function formatDate(value){return value?new Date(value).toLocaleString('de-DE'):'Noch keine Aktivität'}
 async function refreshPlayers(){
  if(!sbClient)return;
  const status=document.getElementById('adminStatus'),list=document.getElementById('adminPlayers');
  if(!list)return;
  const cutoff=new Date(Date.now()-90000).toISOString();
- const {data,error}=await sbClient.from('game_presence').select('session_id,player_name,game_name,last_seen').gte('last_seen',cutoff).order('last_seen',{ascending:false}).limit(300);
- if(error){status.textContent='Fehler beim Laden: '+error.message;return}
- const latest=new Map();(data||[]).forEach(p=>{if(!latest.has(p.session_id))latest.set(p.session_id,p)});
- const players=[...latest.values()];
- status.textContent=players.length+' Spieler gerade aktiv';
+ const [statsResult,presenceResult]=await Promise.all([
+  sbClient.from('player_game_stats').select('user_id,email,player_name,total_minutes,game_minutes,first_seen,last_seen,last_game').order('total_minutes',{ascending:false}).limit(500),
+  sbClient.from('game_presence').select('user_id,player_name,game_name,last_seen').gte('last_seen',cutoff).order('last_seen',{ascending:false}).limit(500)
+ ]);
+ if(statsResult.error){status.textContent='Fehler beim Laden: '+statsResult.error.message;return}
+ if(presenceResult.error){status.textContent='Online-Status konnte nicht geladen werden: '+presenceResult.error.message;return}
+ const online=new Map();(presenceResult.data||[]).forEach(p=>{if(p.user_id&&!online.has(p.user_id))online.set(p.user_id,p)});
+ const players=(statsResult.data||[]).map(p=>({...p,live:online.get(p.user_id)||null}));
+ players.sort((a,b)=>Number(!!b.live)-Number(!!a.live)||(b.total_minutes||0)-(a.total_minutes||0));
+ const onlineCount=players.filter(p=>p.live).length;
+ status.textContent=players.length+' Spieler insgesamt · '+onlineCount+' online · '+(players.length-onlineCount)+' offline';
  list.replaceChildren();
- if(!players.length){const empty=document.createElement('div');empty.className='admin-muted';empty.textContent='Gerade spielt niemand.';list.appendChild(empty);return}
- players.forEach(p=>{const row=document.createElement('div');row.className='admin-player';const name=document.createElement('strong');name.textContent=p.player_name;const game=document.createElement('span');game.textContent=p.game_name;const time=document.createElement('span');time.className='admin-muted';time.textContent='Zuletzt aktiv: '+new Date(p.last_seen).toLocaleTimeString('de-DE');row.append(name,game,time);list.appendChild(row)})
+ if(!players.length){const empty=document.createElement('div');empty.className='admin-muted';empty.textContent='Noch hat niemand ein Spiel gestartet.';list.appendChild(empty);return}
+ players.forEach(p=>{
+  const row=document.createElement('button');row.type='button';row.className='admin-player';
+  const name=document.createElement('strong');name.className='player-name';name.textContent=p.player_name||'Spieler';
+  const email=document.createElement('span');email.className='admin-muted';email.textContent=p.email||'Keine E-Mail';
+  const state=document.createElement('span');state.className='player-state '+(p.live?'online':'offline');state.textContent=p.live?'ONLINE':'OFFLINE';
+  const game=document.createElement('span');game.className='admin-muted';game.textContent=p.live?(p.live.game_name+' · spielt gerade'):(p.last_game||'Zuletzt kein Spiel');
+  const time=document.createElement('span');time.className='admin-muted';time.textContent=formatPlayTime(p.total_minutes);
+  row.append(name,email,state,game,time);row.addEventListener('click',()=>showPlayerDetails(p));list.appendChild(row);
+ });
+}
+function showPlayerDetails(p){
+ const box=document.getElementById('adminPlayerDetails');box.replaceChildren();box.style.display='block';
+ const heading=document.createElement('h3');heading.textContent=p.player_name||'Spieler';
+ const email=document.createElement('div');email.className='admin-muted';email.textContent=p.email||'Keine E-Mail hinterlegt';
+ const status=document.createElement('div');status.className='admin-status';status.textContent=p.live?'ONLINE · '+p.live.game_name:'OFFLINE';
+ const grid=document.createElement('div');grid.className='admin-detail-grid';
+ const stats=[['Gesamte Spielzeit',formatPlayTime(p.total_minutes)],['Spielminuten',String(p.total_minutes||0)+' Minuten'],['Zuletzt gespielt',p.last_game||'Noch nicht'],['Zuletzt online',formatDate(p.last_seen)],['Erster Spieltag',formatDate(p.first_seen)],['Aktueller Status',p.live?'Online':'Offline']];
+ stats.forEach(([label,value])=>{const card=document.createElement('div');card.className='admin-detail-stat';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=value;card.append(l,v);grid.appendChild(card)});
+ const gamesTitle=document.createElement('h4');gamesTitle.textContent='Spielzeit je Spiel';
+ const games=document.createElement('div');const entries=Object.entries(p.game_minutes||{}).sort((a,b)=>Number(b[1])-Number(a[1]));
+ if(!entries.length){const none=document.createElement('div');none.className='admin-muted';none.textContent='Noch keine Spieldaten.';games.appendChild(none)}
+ entries.forEach(([game,minutes])=>{const line=document.createElement('div');line.className='admin-game-row';const n=document.createElement('span');n.textContent=game;const v=document.createElement('strong');v.textContent=formatPlayTime(minutes);line.append(n,v);games.appendChild(line)});
+ const close=document.createElement('button');close.type='button';close.textContent='Details schließen';close.addEventListener('click',()=>{box.style.display='none'});
+ box.append(heading,email,status,grid,gamesTitle,games,close);
 }
 function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok){stopPresence();stopRewardTracking();}else{loadRewards();}}
 async function sendGateLink(){const email=document.getElementById('gateEmail').value.trim();const status=document.getElementById('gateStatus');const button=document.getElementById('gateSend');status.className='';if(!email){status.textContent='Bitte gib deine E-Mail-Adresse ein.';return;}if(!sbClient){status.className='error';status.textContent='Die Anmeldung ist gerade nicht erreichbar. Bitte später erneut versuchen.';return;}button.disabled=true;button.textContent='WIRD GESENDET ...';const {error}=await sbClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname,shouldCreateUser:true}});button.disabled=false;button.textContent='ANMELDELINK SENDEN';if(error){status.className='error';status.textContent='Fehler: '+error.message;}else{status.textContent='Anmeldelink versendet. Öffne die E-Mail und klicke auf den Link. Danach wird der LernCampus freigeschaltet.';}}
@@ -179,20 +214,22 @@ if(sbClient)sbClient.auth.onAuthStateChange((_event,session)=>{setAuthenticated(
 initializeAuth();
 async function startPresence(game){
  if(!sbClient)return;
- startRewardTracking();
  if(presenceTimer)clearInterval(presenceTimer);
  let playerName=localStorage.getItem('lernCampusPlayerName')||'';
  if(!playerName){playerName=(prompt('Welchen Spielernamen möchtest du verwenden?')||'').trim().slice(0,24);if(!playerName)playerName='Spieler';localStorage.setItem('lernCampusPlayerName',playerName)}
+ activePlayerName=playerName;activeGameName=game;
+ const user=await currentUser();if(!user)return;
  presenceSession=crypto.randomUUID();
- const ping=async()=>{await sbClient.from('game_presence').insert({session_id:presenceSession,player_name:playerName,game_name:game,last_seen:new Date().toISOString()})};
- ping();presenceTimer=setInterval(ping,25000);
+ const ping=async()=>{await sbClient.from('game_presence').insert({session_id:presenceSession,user_id:user.id,player_name:playerName,game_name:game,last_seen:new Date().toISOString()})};
+ await ping();presenceTimer=setInterval(ping,25000);
+ startRewardTracking();
 }
 function stopPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceSession=null;stopRewardTracking()}
  
 function stopRewardTracking(){if(rewardTimer)clearInterval(rewardTimer);rewardTimer=null;if(rewardRefreshTimer)clearInterval(rewardRefreshTimer);rewardRefreshTimer=null;}
 async function awardPlayMinute(){
  if(!sbClient||!currentGame||document.visibilityState!=='visible')return;
- const {error}=await sbClient.rpc('award_play_minute');
+ const {error}=await sbClient.rpc('record_game_minute',{p_player_name:activePlayerName,p_game_name:activeGameName||currentGame});
  if(!error)loadRewards();
 }
 function startRewardTracking(){
@@ -223,7 +260,7 @@ function renderRewards(){
 }
 
 let currentGame='';
-async function openGame(file,title){if(!await currentUser()){setAuthenticated(null);return;}currentGame=file;startPresence(title);document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('rewardsArea').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
+async function openGame(file,title){if(!await currentUser()){setAuthenticated(null);return;}currentGame=file;activeGameName=title;startPresence(title);document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';document.getElementById('rewardsArea').style.display='none';document.getElementById('gameview').style.display='block';document.getElementById('gameframe').src=file;window.scrollTo(0,0)}
 function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';document.getElementById('rewardsArea').style.display='block';currentGame='';window.scrollTo(0,0)}
 function reloadGame(){if(currentGame)document.getElementById('gameframe').src=currentGame}
 async function toggleRequest(){const form=document.getElementById('requestForm');form.style.display=form.style.display==='block'?'none':'block';if(form.style.display==='block')document.getElementById('gameWish').focus()}
