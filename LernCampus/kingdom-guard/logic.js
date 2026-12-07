@@ -6,11 +6,11 @@ const KG = (() => {
   function makeWaves(lvl){
     const N=12, out=[];
     for (let w=1;w<=N;w++){
-      const groups=[]; const diff=1+lvl*0.25;
-      groups.push({t:"slime",n:Math.round((5+w*1.2)*diff),gap:Math.max(0.28,0.8-w*0.03)});
-      if (w>=2) groups.push({t:"runner",n:Math.round((2+w*0.9)*diff),gap:0.4});
-      if (w>=4 && w%2===0) groups.push({t:"tank",n:Math.round(1+w*0.35),gap:1.0});
-      if (w>=5 && lvl>=1) groups.push({t:"shield",n:Math.round(w*0.5),gap:0.7});
+      const groups=[]; const diff=Math.pow(1.22,lvl)*(1+(w-1)*0.075);
+      groups.push({t:"slime",n:Math.round((6+w*1.65)*diff),gap:Math.max(0.28,0.8-w*0.03)});
+      if (w>=2) groups.push({t:"runner",n:Math.round((3+w*1.15)*diff),gap:0.4});
+      if (w>=4 && w%2===0) groups.push({t:"tank",n:Math.round(1+w*0.48+lvl*0.35),gap:1.0});
+      if (w>=5 && lvl>=1) groups.push({t:"shield",n:Math.round(w*0.65+lvl*0.4),gap:0.7});
       if (w>=6 && lvl>=2) groups.push({t:"flyer",n:Math.round(2+w*0.6),gap:0.4});
       if (w===N) groups.unshift({t:"boss",n:1+Math.floor(lvl/2),gap:2});
       out.push(groups);
@@ -18,7 +18,7 @@ const KG = (() => {
     return out;
   }
   // enemy hp scales with the current wave (1-based) and level (0-based)
-  function enemyHp(baseHp, wave, lvl){ return baseHp*(1+(wave-1)*0.11+lvl*0.12); }
+  function enemyHp(baseHp, wave, lvl){ return baseHp*(1+(wave-1)*0.17+lvl*0.22); }
   // tower stats at a given upgrade level (1..4)
   function towerStats(d, lvl){ const m=1+(lvl-1)*0.45;
     return {range:d.range*(1+(lvl-1)*0.1),dmg:d.dmg*m,rate:d.rate,splash:d.splash,pspeed:d.pspeed,proj:d.proj,
