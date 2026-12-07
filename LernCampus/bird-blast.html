@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17243a"><title>Bird Blast – LernCampus</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14243b;color:#fff;font-family:Inter,system-ui,sans-serif;touch-action:none}
+#app{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#14243b,#284b64)}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#101d31;border-bottom:1px solid #ffffff20;gap:8px}
+.logo{font-weight:1000;letter-spacing:1.6px}.logo span{color:#ffca66}.stats{display:flex;gap:14px;font-size:12px;color:#dcecff;font-weight:800}
+button{border:0;border-radius:10px;padding:10px 13px;background:#ffca66;color:#263047;font-weight:900;cursor:pointer}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#091729b8;padding:18px}
+.panel{width:min(440px,100%);padding:26px;border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(145deg,#233e5d,#14263e);box-shadow:0 24px 70px #0008;text-align:center}
+.panel h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px}.panel p{color:#c3d6e8;line-height:1.5}.panel .primary{font-size:14px;padding:14px 22px;margin-top:8px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}.levels button{padding:12px 4px;background:#34516d;color:white}.levels button.done{background:#397c65}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 13px;border-radius:20px;background:#101d31c9;color:#e8f4ff;font-size:11px;white-space:nowrap;pointer-events:none}
+@media(max-width:600px){header{height:52px}.stats{gap:8px;font-size:11px}header button{padding:8px 10px;font-size:11px}}
+</style></head><body><div id="app">
+<header><div class="logo">BIRD <span>BLAST</span></div><div class="stats"><span id="levelLabel">LEVEL 1/10</span><span id="score">PUNKTE 0</span></div><div style="display:flex;gap:6px"><button id="levelsBtn">LEVEL</button><button id="resetBtn">↻</button></div></header>
+<div id="stage"><canvas id="game"></canvas><div id="hint">Vogel zurückziehen und loslassen</div><div id="overlay"><div class="panel" id="panel"><h1>Bird Blast</h1><p>Spanne die Schleuder, fliege durch die Luft und bringe alle grünen Gegner zu Fall. Zerstöre die Bauwerke und sammle Punkte.</p><button class="primary" id="startBtn">SPIEL STARTEN</button></div></div></div></div>
+<script>
+(()=>{const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay'),panel=document.getElementById('panel'),hint=document.getElementById('hint');
+let W=900,H=520,level=1,score=0,birds=3,projectile=null,drag=false,won=false,shots=0,objects=[],particles=[],levelDone=Array(10).fill(false),last=0;
+const levels=[
+[{x:650,y:410,w:28,h:90},{x:738,y:410,w:28,h:90},{x:680,y:370,w:88,h:20}],
+[{x:625,y:410,w:26,h:90},{x:710,y:410,w:26,h:90},{x:625,y:350,w:112,h:18},{x:670,y:290,w:26,h:75},{x:750,y:290,w:26,h:75},{x:670,y:245,w:106,h:18}],
+[{x:620,y:410,w:24,h:90},{x:690,y:410,w:24,h:90},{x:620,y:350,w:94,h:18},{x:740,y:410,w:24,h:90},{x:810,y:410,w:24,h:90},{x:740,y:350,w:94,h:18}],
+[{x:610,y:410,w:24,h:90},{x:680,y:410,w:24,h:90},{x:610,y:350,w:94,h:18},{x:710,y:410,w:24,h:90},{x:780,y:410,w:24,h:90},{x:710,y:350,w:94,h:18},{x:660,y:290,w:24,h:75},{x:740,y:290,w:24,h:75},{x:660,y:245,w:104,h:18}],
+[{x:600,y:410,w:22,h:90},{x:660,y:410,w:22,h:90},{x:600,y:350,w:82,h:16},{x:700,y:410,w:22,h:90},{x:760,y:410,w:22,h:90},{x:700,y:350,w:82,h:16},{x:650,y:290,w:22,h:75},{x:730,y:290,w:22,h:75},{x:650,y:245,w:102,h:16},{x:680,y:205,w:22,h:45}],
+[{x:610,y:410,w:22,h:90},{x:675,y:410,w:22,h:90},{x:610,y:350,w:87,h:16},{x:715,y:410,w:22,h:90},{x:780,y:410,w:22,h:90},{x:715,y:350,w:87,h:16},{x:660,y:290,w:22,h:75},{x:750,y:290,w:22,h:75},{x:660,y:245,w:112,h:16}],
+[{x:590,y:410,w:22,h:90},{x:650,y:410,w:22,h:90},{x:590,y:350,w:82,h:16},{x:690,y:410,w:22,h:90},{x:750,y:410,w:22,h:90},{x:690,y:350,w:82,h:16},{x:790,y:410,w:22,h:90},{x:850,y:410,w:22,h:90},{x:790,y:350,w:82,h:16},{x:640,y:290,w:22,h:75},{x:740,y:290,w:22,h:75},{x:640,y:245,w:122,h:16}],
+[{x:590,y:410,w:22,h:90},{x:650,y:410,w:22,h:90},{x:590,y:350,w:82,h:16},{x:690,y:410,w:22,h:90},{x:750,y:410,w:22,h:90},{x:690,y:350,w:82,h:16},{x:790,y:410,w:22,h:90},{x:850,y:410,w:22,h:90},{x:790,y:350,w:82,h:16},{x:640,y:290,w:22,h:75},{x:740,y:290,w:22,h:75},{x:640,y:245,w:122,h:16},{x:690,y:205,w:22,h:50},{x:750,y:205,w:22,h:50},{x:690,y:170,w:82,h:16}],
+[{x:560,y:410,w:22,h:90},{x:620,y:410,w:22,h:90},{x:560,y:350,w:82,h:16},{x:660,y:410,w:22,h:90},{x:720,y:410,w:22,h:90},{x:660,y:350,w:82,h:16},{x:760,y:410,w:22,h:90},{x:820,y:410,w:22,h:90},{x:760,y:350,w:82,h:16},{x:610,y:290,w:22,h:75},{x:700,y:290,w:22,h:75},{x:610,y:245,w:112,h:16},{x:790,y:290,w:22,h:75},{x:850,y:290,w:22,h:75},{x:790,y:245,w:82,h:16}],
+[{x:550,y:410,w:22,h:90},{x:610,y:410,w:22,h:90},{x:550,y:350,w:82,h:16},{x:650,y:410,w:22,h:90},{x:710,y:410,w:22,h:90},{x:650,y:350,w:82,h:16},{x:750,y:410,w:22,h:90},{x:810,y:410,w:22,h:90},{x:750,y:350,w:82,h:16},{x:590,y:290,w:22,h:75},{x:690,y:290,w:22,h:75},{x:590,y:245,w:122,h:16},{x:770,y:290,w:22,h:75},{x:850,y:290,w:22,h:75},{x:770,y:245,w:102,h:16},{x:650,y:205,w:22,h:50},{x:740,y:205,w:22,h:50},{x:650,y:170,w:112,h:16}]
+];
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function scale(){return Math.min(W/900,H/520)}
+function coords(e){const r=canvas.getBoundingClientRect(),s=scale(),ox=(W-900*s)/2,oy=(H-520*s)/2;return{x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}}
+function init(){projectile=null;drag=false;won=false;shots=0;birds=3;particles=[];objects=levels[level-1].map((o,i)=>({...o,hp:level<4?2:3,kind:'wood',id:i,dead:false}));const pigs=1+Math.floor((level-1)/2);for(let i=0;i<pigs;i++)objects.push({x:690+i*70,y:level>5?310:400,w:32,h:32,hp:1,kind:'pig',dead:false});document.getElementById('levelLabel').textContent='LEVEL '+level+'/10';document.getElementById('score').textContent='PUNKTE '+score;hint.textContent='Vogel zurückziehen und loslassen';draw()}
+function bird(){return{x:150,y:390,r:18}}
+function draw(){const s=scale(),ox=(W-900*s)/2,oy=(H-520*s)/2;ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
+let sky=ctx.createLinearGradient(0,0,0,520);sky.addColorStop(0,'#73c5e9');sky.addColorStop(1,'#e1f3cf');ctx.fillStyle=sky;ctx.fillRect(0,0,900,520);
+ctx.fillStyle='#ffffff70';for(let i=0;i<5;i++){let x=(i*210+70)%950;ctx.beginPath();ctx.ellipse(x,90+i%2*65,48,13,0,0,7);ctx.ellipse(x+25,84+i%2*65,35,17,0,0,7);ctx.fill()}
+ctx.fillStyle='#8dc77b';ctx.beginPath();ctx.moveTo(0,390);ctx.quadraticCurveTo(180,300,340,390);ctx.quadraticCurveTo(600,280,900,390);ctx.lineTo(900,520);ctx.lineTo(0,520);ctx.fill();ctx.fillStyle='#5eaa62';ctx.fillRect(0,450,900,70);
+ctx.fillStyle='#694b36';ctx.fillRect(0,445,900,12);
+ctx.strokeStyle='#5a3527';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(125,445);ctx.lineTo(150,365);ctx.lineTo(175,445);ctx.stroke();ctx.beginPath();ctx.moveTo(150,365);ctx.lineTo(150,390);ctx.stroke();
+objects.forEach(o=>{if(o.dead)return;if(o.kind==='pig'){ctx.fillStyle='#70d34f';ctx.beginPath();ctx.arc(o.x+16,o.y+16,16,0,7);ctx.fill();ctx.fillStyle='#3b8c39';ctx.beginPath();ctx.arc(o.x+7,o.y+4,6,0,7);ctx.arc(o.x+25,o.y+4,6,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(o.x+11,o.y+13,4,0,7);ctx.arc(o.x+22,o.y+13,4,0,7);ctx.fill();ctx.fillStyle='#263c31';ctx.beginPath();ctx.arc(o.x+12,o.y+13,1.8,0,7);ctx.arc(o.x+23,o.y+13,1.8,0,7);ctx.fill();ctx.fillStyle='#4b9d40';ctx.beginPath();ctx.ellipse(o.x+16,o.y+23,8,5,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(o.x+13,o.y+23,1.7,0,7);ctx.arc(o.x+19,o.y+23,1.7,0,7);ctx.fill()}else{ctx.fillStyle=o.hp===1?'#bd8152':'#a66c42';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeStyle='#e6b17c';ctx.lineWidth=3;ctx.strokeRect(o.x+2,o.y+2,o.w-4,o.h-4);ctx.fillStyle='#74462e';ctx.fillRect(o.x+5,o.y+5,Math.max(3,o.w-10),3)}});
+if(projectile){ctx.fillStyle='#d93632';ctx.beginPath();ctx.arc(projectile.x,projectile.y,18,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(projectile.x+7,projectile.y-5,5,0,7);ctx.fill();ctx.fillStyle='#273449';ctx.beginPath();ctx.arc(projectile.x+9,projectile.y-5,2,0,7);ctx.fill();ctx.fillStyle='#f6d45d';ctx.beginPath();ctx.moveTo(projectile.x-14,projectile.y);ctx.lineTo(projectile.x-25,projectile.y-6);ctx.lineTo(projectile.x-20,projectile.y+4);ctx.fill()}else{const b=bird();ctx.fillStyle='#d93632';ctx.beginPath();ctx.arc(b.x,b.y,18,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x+7,b.y-5,5,0,7);ctx.fill();ctx.fillStyle='#273449';ctx.beginPath();ctx.arc(b.x+9,b.y-5,2,0,7);ctx.fill();ctx.fillStyle='#f6d45d';ctx.beginPath();ctx.moveTo(b.x+14,b.y+2);ctx.lineTo(b.x+27,b.y+7);ctx.lineTo(b.x+14,b.y+10);ctx.fill()}
+particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/30);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5)});ctx.globalAlpha=1;
+ctx.restore()}
+function hit(o,x,y){return x>=o.x-20&&x<=o.x+o.w+20&&y>=o.y-20&&y<=o.y+o.h+20}
+function shoot(){if(!projectile||projectile.launched)return;projectile.vx=(150-projectile.x)*.18;projectile.vy=(390-projectile.y)*.18;projectile.launched=true;shots++;hint.textContent='Treffer landen und Bauwerke zerstören'}
+function step(){if(projectile?.launched){projectile.vy+=.22;projectile.x+=projectile.vx;projectile.y+=projectile.vy;projectile.vx*=.995;projectile.vy*=.995;
+objects.forEach(o=>{if(o.dead||!hit(o,projectile.x,projectile.y))return;o.hp--;score+=o.kind==='pig'?500:100;if(o.hp<=0){o.dead=true;for(let i=0;i<9;i++)particles.push({x:o.x+Math.random()*o.w,y:o.y+Math.random()*o.h,life:30,color:o.kind==='pig'?'#8be05b':'#c28a5b'})}projectile.vx*=.72;projectile.vy=-Math.abs(projectile.vy)*.55});
+if(projectile.x>960||projectile.y>540||projectile.y< -50){projectile=null;nextBird()}}
+particles.forEach(p=>{p.x+=Math.random()*4-2;p.y+=Math.random()*3-1;p.life--});particles=particles.filter(p=>p.life>0);
+const pigs=objects.filter(o=>o.kind==='pig'&&!o.dead).length;if(!pigs&&!won){won=true;levelDone[level-1]=true;hint.textContent='Level geschafft!';setTimeout(()=>showResult(true),650)}
+if(projectile&&projectile.launched&&Math.hypot(projectile.vx,projectile.vy)<1.1){projectile=null;nextBird()}
+draw()}
+function nextBird(){if(won)return;if(birds>1){birds--;hint.textContent='Nächster Vogel bereit'}else setTimeout(()=>showResult(false),500)}
+function showResult(success){overlay.style.display='flex';panel.innerHTML=success?'<h1>Level geschafft!</h1><p>Stark! Du hast alle Gegner besiegt und '+score+' Punkte gesammelt.</p><button class="primary" id="continueBtn">'+(level===10?'NOCHMAL SPIELEN':'NÄCHSTES LEVEL')+'</button>':'<h1>Noch nicht!</h1><p>Dir sind die Vögel ausgegangen. Versuch es mit einem besseren Schuss erneut.</p><button class="primary" id="continueBtn">LEVEL NEUSTARTEN</button>';document.getElementById('continueBtn').onclick=()=>{overlay.style.display='none';if(success){level=level===10?1:level+1;if(level===1)score=0}init()}}
+canvas.addEventListener('pointerdown',e=>{if(overlay.style.display==='flex'||projectile?.launched)return;const p=coords(e);if(p.x<210&&p.x>100&&p.y>340&&p.y<430){drag=true;projectile={...bird(),launched:false};canvas.setPointerCapture(e.pointerId)}});
+canvas.addEventListener('pointermove',e=>{if(!drag||!projectile)return;const p=coords(e);projectile.x=Math.max(95,Math.min(190,p.x));projectile.y=Math.max(320,Math.min(440,p.y));draw()});
+canvas.addEventListener('pointerup',()=>{if(drag){drag=false;shoot()}});
+document.getElementById('startBtn').onclick=()=>{overlay.style.display='none';init()};
+document.getElementById('resetBtn').onclick=()=>{overlay.style.display='none';init()};
+document.getElementById('levelsBtn').onclick=()=>{overlay.style.display='flex';panel.innerHTML='<h1>Level wählen</h1><p>Wähle deine Herausforderung.</p><div class="levels">'+Array.from({length:10},(_,i)=>'<button class="'+(levelDone[i]?'done':'')+'" data-level="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><button id="closeLevels">ZURÜCK</button>';panel.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=+b.dataset.level;overlay.style.display='none';init()});document.getElementById('closeLevels').onclick=()=>overlay.style.display='none'};
+function loop(t){const dt=Math.min((t-last)/16.67,2);last=t;for(let i=0;i<dt;i++)step();requestAnimationFrame(loop)}
+window.addEventListener('resize',resize);resize();init();requestAnimationFrame(loop);
+})();
+</script></body></html>
