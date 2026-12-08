@@ -79,7 +79,7 @@
       return;
     }
     // Ignore gaps between compact rows instead of letting the old 38px hitboxes select the wrong tower.
-    if (mx >= x0 && mx <= UI_X + UI_WIDTH - 8 && my >= y0 && my < y0 + types.length * TOWER_BTN_H) return;
+    if (mx >= x0 && mx <= UI_X + UI_WIDTH - 8 && my >= y0 + types.length * rowH && my < TOWER_INFO_Y + 26) return;
     previousSidebarClick(mx, my);
   };
 
