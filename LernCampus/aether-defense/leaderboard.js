@@ -46,7 +46,8 @@
     Object.keys(TOWER_DEFS).forEach((type, i) => {
       const def = TOWER_DEFS[type], y = startY + i * 27;
       const selected = s.selectedTowerType === type;
-      const affordable = s.gold >= def.cost;
+      const buildCost = window.towerBuildCost ? window.towerBuildCost(type, s.selectedBuildLevel || 1) : def.cost;
+      const affordable = s.gold >= buildCost;
       btn(ctx, x + 8, y + 1, UI_WIDTH - 16, 25,
         selected ? '#1a3a5c' : (affordable ? '#1e2a45' : '#161b2e'),
         selected ? '#3498db' : '#2d3d60', 4);
@@ -57,7 +58,7 @@
       ctx.fillStyle = affordable ? '#ecf0f1' : '#66717e';
       ctx.fillText(type, x + 40, y + 11);
       ctx.font = '9px Arial'; ctx.fillStyle = affordable ? '#f1c40f' : '#555';
-      ctx.fillText(def.cost + 'g', x + 40, y + 21);
+      ctx.fillText(buildCost + 'g', x + 40, y + 21);
       ctx.textAlign = 'right'; ctx.font = '9px Arial';
       ctx.fillStyle = affordable ? '#9aabba' : '#4a5562';
       ctx.fillText(Math.round(def.damage) + ' dmg · ' + def.range + ' rng', x + UI_WIDTH - 13, y + 16);
