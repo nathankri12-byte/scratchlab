@@ -117,9 +117,9 @@
     }
     if (state.selectedTower && my >= TOWER_INFO_Y + 26 && my <= TOWER_INFO_Y + 26 + 310) {
       const rel = my - 26;
-      const fusionY = TOWER_INFO_Y + TOWER_INFO.fusionY;
+      const fusionY = TOWER_INFO_Y + 26 + TOWER_INFO.fusionY;
       if (my >= fusionY && my <= fusionY + 28) { fuse(); return; }
-      if (my >= TOWER_INFO_Y + TOWER_INFO.sellY + 26 && my <= TOWER_INFO_Y + TOWER_INFO.sellY + 54) {
+      if (my >= TOWER_INFO_Y + 26 + 268 && my <= TOWER_INFO_Y + 26 + 296) {
         oldSidebar(mx, TOWER_INFO_Y + TOWER_INFO.sellY);
         return;
       }
