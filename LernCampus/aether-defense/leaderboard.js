@@ -14,31 +14,31 @@
     hint: 'Fast energy shots with a small area effect.'
   };
 
-  // Give the new towers their own 3D models in the original renderer.
-  TYPE_COL.Rockets = TOWER_DEFS.Rockets.color;
-  TYPE_COL.Plasma = TOWER_DEFS.Plasma.color;
-  BUILD.Rockets = function (head, v, lv) {
-    const yaw = new THREE.Group(); yaw.position.y = 0.2; head.add(yaw);
-    yaw.add(mesh(G('rocketPod', () => new THREE.BoxGeometry(0.42, 0.22, 0.32)), phong('#454b55', { shininess: 65 }), 0, 0, 0));
-    for (const z of [-0.105, 0.105]) {
-      yaw.add(mesh(G('rocketTube', () => new THREE.CylinderGeometry(0.07, 0.07, 0.48, 10)), phong(lv >= 3 ? '#d6a52f' : '#9aa5b1', { shininess: 80 }), 0.24, 0.02, z).rotateZ(Math.PI / 2));
-      yaw.add(mesh(G('rocketTip', () => new THREE.ConeGeometry(0.07, 0.13, 10)), phong('#ff7043', { emissive: '#7a2410', emissiveIntensity: 0.35 }), 0.52, 0.02, z).rotateZ(-Math.PI / 2));
+  // Reuse the original renderer's existing 3D rigs as compatible visual bases.
+  // Gameplay stats/projectiles remain distinct for Rockets and Plasma.
+  const visualBase = { Rockets: 'Cannon', Plasma: 'Tesla' };
+  function withVisualType(tower, callback) {
+    if (!tower || !visualBase[tower.type]) return callback(tower);
+    const originalType = tower.type;
+    tower.type = visualBase[originalType];
+    try { return callback(tower); } finally { tower.type = originalType; }
+  }
+  ['onPlace', 'onUpgrade', 'onSell'].forEach(method => {
+    const original = Render3D[method];
+    if (typeof original === 'function') Render3D[method] = tower => withVisualType(tower, original);
+  });
+  const originalRender = Render3D.render;
+  Render3D.render = function (gameState, dt) {
+    const changed = [];
+    for (const tower of (gameState?.towers || [])) {
+      if (visualBase[tower.type]) { changed.push([tower, tower.type]); tower.type = visualBase[tower.type]; }
     }
-    const rec = new THREE.Group(); yaw.add(rec);
-    v.tip.position.set(0.62, 0.02, 0); rec.add(v.tip);
-    Object.assign(v, { yaw, recoil: rec, recoilDist: 0.04 });
+    try { return originalRender(gameState, dt); }
+    finally { for (const [tower, type] of changed) tower.type = type; }
   };
-  BUILD.Plasma = function (head, v, lv) {
-    const yaw = new THREE.Group(); yaw.position.y = 0.2; head.add(yaw);
-    yaw.add(mesh(G('plasmaCore', () => new THREE.SphereGeometry(0.19, 14, 10)), phong('#633b91', { emissive: '#8c45d1', emissiveIntensity: 0.65 }), 0, 0, 0));
-    for (const z of [-1, 1]) {
-      const coil = mesh(G('plasmaCoil', () => new THREE.TorusGeometry(0.15, 0.035, 8, 18)), phong('#d8a4ff', { emissive: '#8d3dd0', emissiveIntensity: 0.55 }), 0.1, 0, z * 0.12);
-      coil.rotation.y = Math.PI / 2; yaw.add(coil);
-    }
-    const rec = new THREE.Group(); yaw.add(rec);
-    rec.add(mesh(G('plasmaBarrel', () => new THREE.CylinderGeometry(0.065, 0.09, 0.5, 10)), phong('#b68ce0', { emissive: '#7038a8', emissiveIntensity: 0.35 }), 0.3, 0, 0).rotateZ(Math.PI / 2));
-    v.tip.position.set(0.58, 0, 0); rec.add(v.tip);
-    Object.assign(v, { yaw, recoil: rec, recoilDist: 0.035 });
+  const originalIcon = Render3D.towerIcon;
+  Render3D.towerIcon = function (type, grey) {
+    return originalIcon(visualBase[type] || type, grey);
   };
 
   // Nine compact tower rows fit above the original selected-tower panel.
