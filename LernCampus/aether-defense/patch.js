@@ -133,6 +133,12 @@
     }
     return queue.sort((a, b) => a.delay - b.delay);
   };
+  const originalWavePreview = getWavePreview;
+  getWavePreview = function (waveIndex) {
+    const counts = {};
+    for (const entry of buildSpawnQueue(waveIndex)) counts[entry.type] = (counts[entry.type] || 0) + 1;
+    return Object.entries(counts).map(([type, count]) => ({ type, count }));
+  };
 
   const OriginalEnemy = Enemy;
   Enemy = class AetherEnemy extends OriginalEnemy {
@@ -230,7 +236,7 @@
     ctx.textAlign = 'left';
     drawTowerButtons(ctx, x, TOWER_BTNS_Y + 26, s);
     if (s.selectedTower) {
-      const iy = TOWER_INFO_Y + 26;
+      const iy = TOWER_INFO_Y;
       drawTowerInfo(ctx, x, iy, s);
       const matching = partners(s.selectedTower).length;
       const canFuse = matching >= 2;
@@ -268,8 +274,8 @@
       state.selectedBuildLevel = Math.max(1, Math.min(3, idx + 1));
       return;
     }
-    if (state.selectedTower && my >= TOWER_INFO_Y + 26 && my <= TOWER_INFO_Y + 26 + 310) {
-      handleTowerActionClick(mx, my - 26);
+    if (state.selectedTower && my >= TOWER_INFO_Y && my <= TOWER_INFO_Y + 310) {
+      handleTowerActionClick(mx, my);
       return;
     }
     originalSidebar(mx, my);
