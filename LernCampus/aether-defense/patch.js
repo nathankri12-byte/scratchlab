@@ -150,7 +150,7 @@
       this.reward = Math.max(1, Math.round(this.reward * 0.65 * (elite ? 2 : 1)));
       if (elite) {
         this.special = 'armored';
-        this.waveMod = 'Elite';
+        this.waveMod = 'Armored';
         this.label = 'EL';
         this.radius = Math.round(this.radius * 1.25);
       }
