@@ -134,8 +134,9 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    #aetherLbButton{position:fixed;z-index:10000;right:12px;top:12px;border:1px solid #7d8cff88;border-radius:9px;padding:9px 12px;background:#17243beF;color:#fff;font:800 11px Arial;letter-spacing:.5px}
-    #aetherLbPanel{display:none;position:fixed;z-index:10001;right:12px;top:54px;width:min(340px,calc(100vw - 24px));max-height:72vh;overflow:auto;padding:15px;border:1px solid #7286bd88;border-radius:13px;background:#101b2af5;color:#f4f6ff;font:12px Arial;box-shadow:0 12px 45px #000a}
+    #aetherLbButton{position:fixed;z-index:10000;left:auto;right:12px;top:12px;border:1px solid #7d8cff88;border-radius:9px;padding:9px 12px;background:#17243bef;color:#fff;font:800 11px Arial;letter-spacing:.5px;cursor:grab;touch-action:none;user-select:none}
+    #aetherLbButton.dragging{cursor:grabbing}
+    #aetherLbPanel{display:none;position:fixed;z-index:10001;left:auto;right:12px;top:54px;width:min(340px,calc(100vw - 24px));max-height:72vh;overflow:auto;padding:15px;border:1px solid #7286bd88;border-radius:13px;background:#101b2af5;color:#f4f6ff;font:12px Arial;box-shadow:0 12px 45px #000a}
     #aetherLbPanel h2{margin:0 0 10px;font-size:16px}#aetherLbPanel .lbRow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff18}
     #aetherLbPanel .lbMap{font-weight:700}#aetherLbPanel .lbPlayer{display:block;color:#aab8d0;margin-top:3px;font-size:11px}
     #aetherLbPanel .lbWave{font-weight:900;color:#f3cf64;white-space:nowrap}#aetherLbPanel button{float:right;border:0;background:transparent;color:#fff;font-size:18px}
@@ -147,6 +148,63 @@
   panel.id = 'aetherLbPanel';
   panel.innerHTML = '<button type="button" aria-label="Schließen">×</button><h2>All-Time Highscores</h2><div id="aetherLbRows">Lade Rangliste …</div>';
   document.body.append(openButton, panel);
+
+  // The leaderboard launcher can be dragged with mouse or touch; position persists per device.
+  const positionKey = 'aetherDefense.leaderboardButtonPosition';
+  let savedPosition = null;
+  try { savedPosition = JSON.parse(localStorage.getItem(positionKey) || 'null'); } catch {}
+  function placeLeaderboardButton(left, top) {
+    const maxLeft = Math.max(0, window.innerWidth - openButton.offsetWidth);
+    const maxTop = Math.max(0, window.innerHeight - openButton.offsetHeight);
+    left = Math.max(0, Math.min(maxLeft, left));
+    top = Math.max(0, Math.min(maxTop, top));
+    openButton.style.left = left + 'px';
+    openButton.style.top = top + 'px';
+    openButton.style.right = 'auto';
+    panel.style.left = Math.max(0, Math.min(window.innerWidth - panel.offsetWidth, left)) + 'px';
+    panel.style.top = Math.min(window.innerHeight - 80, top + openButton.offsetHeight + 8) + 'px';
+    panel.style.right = 'auto';
+    try { localStorage.setItem(positionKey, JSON.stringify({ left, top })); } catch {}
+  }
+  if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
+    requestAnimationFrame(() => placeLeaderboardButton(savedPosition.left, savedPosition.top));
+  }
+  let drag = null, suppressNextClick = false;
+  openButton.addEventListener('pointerdown', event => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    const rect = openButton.getBoundingClientRect();
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
+      left: rect.left, top: rect.top, moved: false };
+    openButton.setPointerCapture(event.pointerId);
+  });
+  openButton.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    openButton.classList.add('dragging');
+    placeLeaderboardButton(drag.left + dx, drag.top + dy);
+    if (panel.style.display === 'block') {
+      panel.style.left = Math.max(0, Math.min(window.innerWidth - panel.offsetWidth, drag.left + dx)) + 'px';
+      panel.style.top = Math.min(window.innerHeight - 80, drag.top + dy + openButton.offsetHeight + 8) + 'px';
+    }
+  });
+  function finishLeaderboardDrag(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    suppressNextClick = drag.moved;
+    drag = null;
+    openButton.classList.remove('dragging');
+  }
+  openButton.addEventListener('pointerup', finishLeaderboardDrag);
+  openButton.addEventListener('pointercancel', finishLeaderboardDrag);
+  openButton.addEventListener('click', event => {
+    if (suppressNextClick) { event.preventDefault(); event.stopImmediatePropagation(); suppressNextClick = false; }
+  }, true);
+  window.addEventListener('resize', () => {
+    const rect = openButton.getBoundingClientRect();
+    placeLeaderboardButton(rect.left, rect.top);
+  });
+
   openButton.addEventListener('click', () => {
     panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
     if (panel.style.display === 'block') refreshLeaderboard();
