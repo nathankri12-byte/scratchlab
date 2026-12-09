@@ -274,16 +274,16 @@ function showPlayerDetails(p){
  const games=document.createElement('div');const entries=Object.entries(p.game_minutes||{}).sort((a,b)=>Number(b[1])-Number(a[1]));
  if(!entries.length){const none=document.createElement('div');none.className='admin-muted';none.textContent='Noch keine Spieldaten.';games.appendChild(none)}
  entries.forEach(([game,minutes])=>{const line=document.createElement('div');line.className='admin-game-row';const n=document.createElement('span');n.textContent=game;const v=document.createElement('strong');v.textContent=formatPlayTime(minutes);line.append(n,v);games.appendChild(line)});
- const reload=document.createElement('button');reload.type='button';reload.textContent='ZUFÄLLIGEN PRANK AUSLÖSEN';reload.disabled=!p.live;reload.title=reload.disabled?'Spieler muss online sein.':'Löst zufällig einen Jumpscare oder Seiten-Reload aus.';reload.addEventListener('click',()=>requestPlayerReload(p,reload));
+ const prankSelect=document.createElement('select');prankSelect.style.cssText='display:block;width:100%;max-width:280px;margin:12px 0;padding:11px;border:1px solid #ffffff35;border-radius:9px;background:#071923;color:#f3f7fb;font:inherit';prankSelect.innerHTML='<option value="jumpscare">Jumpscare</option><option value="reload">Seite neu laden</option>';prankSelect.disabled=!p.live;const reload=document.createElement('button');reload.type='button';reload.textContent='PRANK AUSLÖSEN';reload.disabled=!p.live;reload.title=reload.disabled?'Spieler muss online sein.':'Löst den ausgewählten Prank aus.';reload.addEventListener('click',()=>requestPlayerReload(p,reload,prankSelect.value));
  const close=document.createElement('button');close.type='button';close.textContent='Details schließen';close.addEventListener('click',()=>{box.style.display='none'});
- box.append(heading,email,status,grid,gamesTitle,games,reload,close);
+ box.append(heading,email,status,grid,gamesTitle,games,prankSelect,reload,close);
 }
-async function requestPlayerReload(p,button){
+async function requestPlayerReload(p,button,prankType){
  if(!sbClient||!p?.live?.user_id)return;
  button.disabled=true;button.textContent='WIRD GESENDET ...';
  try{const user=await currentUser();if(!user||user.id!==ADMIN_USER_ID)throw new Error('Keine Admin-Berechtigung.');
-  const {error}=await sbClient.from('player_reload_commands').insert({user_id:p.live.user_id,requested_by:user.id,prank_type:Math.random()<0.5?'jumpscare':'reload'});if(error)throw error;
-  button.textContent='NEULADEN ANGEFORDERT';
+  const {error}=await sbClient.from('player_reload_commands').insert({user_id:p.live.user_id,requested_by:user.id,prank_type:prankType==='jumpscare'?'jumpscare':'reload'});if(error)throw error;
+  button.textContent=prankType==='jumpscare'?'JUMPSCARE ANGEFORDERT':'RELOAD ANGEFORDERT';
  }catch(error){button.textContent='FEHLER – ERNEUT VERSUCHEN';button.disabled=false;console.error('Remote reload:',error);}
 }
 function startRemoteReloadWatcher(user){
