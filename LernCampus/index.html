@@ -203,6 +203,7 @@ let presenceSession = null;
 let activePlayerName = 'Spieler';
 let activeGameName = '';
 let adminRefreshTimer = null;
+let remoteReloadTimer = null;
 let pendingSuggestion = false;
 let rewardTimer = null;
 let rewardRefreshTimer = null;
@@ -265,10 +266,31 @@ function showPlayerDetails(p){
  const games=document.createElement('div');const entries=Object.entries(p.game_minutes||{}).sort((a,b)=>Number(b[1])-Number(a[1]));
  if(!entries.length){const none=document.createElement('div');none.className='admin-muted';none.textContent='Noch keine Spieldaten.';games.appendChild(none)}
  entries.forEach(([game,minutes])=>{const line=document.createElement('div');line.className='admin-game-row';const n=document.createElement('span');n.textContent=game;const v=document.createElement('strong');v.textContent=formatPlayTime(minutes);line.append(n,v);games.appendChild(line)});
+ const reload=document.createElement('button');reload.type='button';reload.textContent='Aether Defense neu laden';reload.disabled=!(p.live && /aether\s*defense/i.test(p.live.game_name||''));reload.title=reload.disabled?'Spieler muss gerade Aether Defense spielen.':'';reload.addEventListener('click',()=>requestPlayerReload(p,reload));
  const close=document.createElement('button');close.type='button';close.textContent='Details schließen';close.addEventListener('click',()=>{box.style.display='none'});
- box.append(heading,email,status,grid,gamesTitle,games,close);
+ box.append(heading,email,status,grid,gamesTitle,games,reload,close);
 }
-function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok){stopPresence();stopRewardTracking();}else{loadRewards();restoreGameLibrary();}}
+async function requestPlayerReload(p,button){
+ if(!sbClient||!p?.live?.user_id)return;
+ button.disabled=true;button.textContent='WIRD GESENDET ...';
+ try{const user=await currentUser();if(!user||user.id!==ADMIN_USER_ID)throw new Error('Keine Admin-Berechtigung.');
+  const {error}=await sbClient.from('player_reload_commands').insert({user_id:p.live.user_id,requested_by:user.id});if(error)throw error;
+  button.textContent='NEULADEN ANGEFORDERT';
+ }catch(error){button.textContent='FEHLER – ERNEUT VERSUCHEN';button.disabled=false;console.error('Remote reload:',error);}
+}
+function startRemoteReloadWatcher(user){
+ if(remoteReloadTimer)clearInterval(remoteReloadTimer);
+ if(!sbClient||!user?.id)return;
+ let checking=false;
+ const check=async()=>{
+  if(checking||!currentGame)return;checking=true;
+  try{const {data,error}=await sbClient.from('player_reload_commands').select('id').eq('user_id',user.id).is('executed_at',null).order('created_at',{ascending:true}).limit(1);
+   if(error)throw error;if(data?.length){const id=data[0].id;const {error:updateError}=await sbClient.from('player_reload_commands').update({executed_at:new Date().toISOString()}).eq('id',id);if(updateError)throw updateError;reloadGame();}
+  }catch(error){console.warn('Remote reload check:',error)}finally{checking=false}
+ };
+ remoteReloadTimer=setInterval(check,3000);
+}
+function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok){stopPresence();stopRewardTracking();if(remoteReloadTimer)clearInterval(remoteReloadTimer);remoteReloadTimer=null;}else{loadRewards();restoreGameLibrary();currentUser().then(user=>startRemoteReloadWatcher(user));}}
 function toggleGateMode(){gateMode=gateMode==="signup"?"signin":"signup";document.getElementById("gateTitle").textContent=gateMode==="signup"?"Spielerprofil erstellen":"Willkommen zurück";document.getElementById("gateSubmit").textContent=gateMode==="signup"?"PROFIL ERSTELLEN":"ANMELDEN";document.getElementById("gateMode").textContent=gateMode==="signup"?"Ich habe bereits ein Profil – anmelden":"Neues Spielerprofil erstellen";document.getElementById("gatePassword").setAttribute("autocomplete",gateMode==="signup"?"new-password":"current-password");document.getElementById("gateStatus").textContent="";}
 document.getElementById("gateMode").addEventListener("click",toggleGateMode);
 function usernameEmail(name){return name.trim().toLowerCase()+"@players.lerncampus.invalid";}
@@ -311,7 +333,7 @@ async function submitPlayerAuth(){
  }
 }
 function restoreGameLibrary(){const intro=document.getElementById('intro'),cards=document.getElementById('cards'),view=document.getElementById('gameview');if(!currentGame){if(intro)intro.style.display='block';if(cards)cards.style.display='grid';if(view)view.style.display='none';}}
-async function initializeAuth(){restoreGameLibrary();if(!sbClient){setAuthenticated(null);document.getElementById('gateStatus').textContent='Verbindung zum Anmeldesystem fehlgeschlagen. Bitte später erneut versuchen.';return;}const {data,error}=await sbClient.auth.getSession();if(error){setAuthenticated(null);document.getElementById('gateStatus').textContent='Sitzung konnte nicht geprüft werden. Bitte lade die Seite neu.';return;}setAuthenticated(data.session?.user||null);await renderAccount();await renderAdmin();if(data.session?.user)await startPresence(currentGame?activeGameName:'LernCampus-Menü');}
+async function initializeAuth(){restoreGameLibrary();if(!sbClient){setAuthenticated(null);document.getElementById('gateStatus').textContent='Verbindung zum Anmeldesystem fehlgeschlagen. Bitte später erneut versuchen.';return;}const {data,error}=await sbClient.auth.getSession();if(error){setAuthenticated(null);document.getElementById('gateStatus').textContent='Sitzung konnte nicht geprüft werden. Bitte lade die Seite neu.';return;}setAuthenticated(data.session?.user||null);await renderAccount();await renderAdmin();if(data.session?.user){await startPresence(currentGame?activeGameName:'LernCampus-Menü');startRemoteReloadWatcher(data.session.user);}}
 if(sbClient)sbClient.auth.onAuthStateChange((_event,session)=>{setAuthenticated(session?.user||null);setTimeout(()=>{renderAccount();renderAdmin();if(session?.user&&!presenceTimer)startPresence(currentGame?activeGameName:'LernCampus-Menü');},0);if(pendingSuggestion&&session?.user){pendingSuggestion=false;setTimeout(()=>toggleRequest(),250)}});
 initializeAuth();
 async function startPresence(game){
