@@ -283,12 +283,20 @@ function startRemoteReloadWatcher(user){
  if(!sbClient||!user?.id)return;
  let checking=false;
  const check=async()=>{
-  if(checking||!currentGame)return;checking=true;
-  try{const {data,error}=await sbClient.from('player_reload_commands').select('id').eq('user_id',user.id).is('executed_at',null).order('created_at',{ascending:true}).limit(1);
-   if(error)throw error;if(data?.length){const id=data[0].id;const {error:updateError}=await sbClient.from('player_reload_commands').update({executed_at:new Date().toISOString()}).eq('id',id);if(updateError)throw updateError;reloadGame();}
+  if(checking)return;checking=true;
+  try{
+   const {data,error}=await sbClient.from('player_reload_commands').select('id').eq('user_id',user.id).is('executed_at',null).order('created_at',{ascending:true}).limit(1);
+   if(error)throw error;
+   if(data?.length && currentGame && /aether\\s*defense/i.test(activeGameName||'')){
+    const id=data[0].id;
+    const {error:updateError}=await sbClient.from('player_reload_commands').update({executed_at:new Date().toISOString()}).eq('id',id);
+    if(updateError)console.warn('Reload request could not be acknowledged:',updateError);
+    reloadGame();
+   }
   }catch(error){console.warn('Remote reload check:',error)}finally{checking=false}
  };
- remoteReloadTimer=setInterval(check,3000);
+ check();
+ remoteReloadTimer=setInterval(check,2000);
 }
 function setAuthenticated(user){const ok=!!user;document.body.classList.toggle('authenticated',ok);if(!ok){stopPresence();stopRewardTracking();if(remoteReloadTimer)clearInterval(remoteReloadTimer);remoteReloadTimer=null;}else{loadRewards();restoreGameLibrary();currentUser().then(user=>startRemoteReloadWatcher(user));}}
 function toggleGateMode(){gateMode=gateMode==="signup"?"signin":"signup";document.getElementById("gateTitle").textContent=gateMode==="signup"?"Spielerprofil erstellen":"Willkommen zurück";document.getElementById("gateSubmit").textContent=gateMode==="signup"?"PROFIL ERSTELLEN":"ANMELDEN";document.getElementById("gateMode").textContent=gateMode==="signup"?"Ich habe bereits ein Profil – anmelden":"Neues Spielerprofil erstellen";document.getElementById("gatePassword").setAttribute("autocomplete",gateMode==="signup"?"new-password":"current-password");document.getElementById("gateStatus").textContent="";}
@@ -389,9 +397,9 @@ function renderRewards(){
 }
 
 let currentGame='';
-async function openGame(file,title){const view=document.getElementById('gameview'),frame=document.getElementById('gameframe');currentGame=file;activeGameName=title;document.getElementById('profilePanel').style.display='none';document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';view.style.setProperty('display','block','important');frame.src=/^https?:\/\//i.test(file)?file:new URL(file,window.location.href).href;window.scrollTo(0,0);try{const user=await currentUser();if(!user){setAuthenticated(null);return;}startPresence(title);}catch(error){console.error('Spielstart/Spielzeit-Tracking:',error);}}
+async function openGame(file,title){const view=document.getElementById('gameview'),frame=document.getElementById('gameframe');currentGame=file;activeGameName=title;document.getElementById('profilePanel').style.display='none';document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';view.style.setProperty('display','block','important');frame.src=/^https?:\/\//i.test(file)?file:new URL(file,window.location.href).href;window.scrollTo(0,0);try{const user=await currentUser();if(!user){setAuthenticated(null);return;}startPresence(title);startRemoteReloadWatcher(user);}catch(error){console.error('Spielstart/Spielzeit-Tracking:',error);}}
 function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';currentGame='';window.scrollTo(0,0);currentUser().then(user=>{if(user)startPresence('LernCampus-Menü')})}
-function reloadGame(){if(currentGame)document.getElementById('gameframe').src=currentGame}
+function reloadGame(){if(!currentGame)return;const url=new URL(currentGame,window.location.href);url.searchParams.set('_lc_reload',String(Date.now()));document.getElementById('gameframe').src=url.href}
 async function toggleRequest(){const form=document.getElementById('requestForm');form.style.display=form.style.display==='block'?'none':'block';if(form.style.display==='block')document.getElementById('gameWish').focus()}
 async function sendRequest(){const field=document.getElementById('gameWish');const value=field.value.trim();const note=document.getElementById('requestNote');const button=document.getElementById('sendRequestBtn');if(!value){field.focus();return}const user=await currentUser();if(!user){setAuthenticated(null);return}button.disabled=true;button.textContent='WIRD GESENDET ...';note.className='request-note';note.style.display='none';try{const {error}=await sbClient.from('game_requests').insert({game_wish:value,user_id:user?.id||null});if(error)throw error;field.value='';note.textContent='Danke! Dein Spielwunsch wurde erfolgreich gesendet.';note.style.display='block'}catch(error){note.className='request-note error';note.textContent='Das Senden hat gerade nicht funktioniert. Bitte versuche es später erneut.';note.style.display='block'}finally{button.disabled=false;button.textContent='VORSCHLAG ABSENDEN'}}
 </script>
