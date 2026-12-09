@@ -127,9 +127,17 @@ body.authenticated #authGate{display:none}
 .profile-close{margin-top:10px}
 @media(max-width:700px){.profile-panel{padding:14px}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-level-top{align-items:flex-start}.profile-next{text-align:right;max-width:125px}.profile-game{grid-template-columns:1fr auto}.profile-game-track{grid-column:1/-1;grid-row:2}}
 
+
+/* Admin prank overlay */
+#adminPrankOverlay{display:none;position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 42%,#520000 0,#170000 38%,#020000 78%);align-items:center;justify-content:center;flex-direction:column;overflow:hidden;animation:prankFlash .12s infinite alternate}
+#adminPrankOverlay.active{display:flex}
+#adminPrankOverlay .prank-face{width:min(72vw,520px);height:min(72vw,520px);filter:drop-shadow(0 0 45px #f00);animation:prankShake .08s infinite alternate}
+#adminPrankOverlay .prank-caption{font-size:clamp(28px,8vw,72px);font-weight:1000;letter-spacing:8px;color:#fff;text-shadow:0 0 25px red;margin-top:8px}
+@keyframes prankFlash{from{background-color:#090000}to{background-color:#430000}}
+@keyframes prankShake{from{transform:translate(-5px,3px) rotate(-2deg) scale(1.02)}to{transform:translate(5px,-3px) rotate(2deg) scale(.98)}}
 </style>
 </head>
-<body>
+<body>\n<div id="adminPrankOverlay" aria-hidden="true"><svg class="prank-face" viewBox="0 0 500 500" role="img" aria-label="Jumpscare"><path d="M250 20 C90 20 35 150 55 285 C70 410 155 485 250 485 C345 485 430 410 445 285 C465 150 410 20 250 20Z" fill="#d9d3c7" stroke="#5b0000" stroke-width="18"/><path d="M75 180 Q155 90 225 190 Q150 280 75 180Z" fill="#080000"/><path d="M275 190 Q345 90 425 180 Q350 280 275 190Z" fill="#080000"/><ellipse cx="153" cy="184" rx="28" ry="48" fill="#ff0000"/><ellipse cx="347" cy="184" rx="28" ry="48" fill="#ff0000"/><path d="M250 205 L215 300 L280 300Z" fill="#630000"/><path d="M120 345 Q250 455 380 345 Q360 470 250 450 Q140 470 120 345Z" fill="#050000" stroke="#4b0000" stroke-width="12"/><path d="M155 360 L185 410 L210 365 L240 420 L270 365 L300 410 L335 360" fill="none" stroke="#eee" stroke-width="18"/></svg><div class="prank-caption">GOTCHA!</div></div>
 <div id="authGate"><section class="auth-card"><div class="auth-kicker">LERN<span>CAMPUS</span></div><h1 id="gateTitle">Spielerprofil erstellen</h1><p>Erstelle ein Profil mit Spielernamen und Passwort. Du brauchst keine E-Mail-Adresse.</p><label for="gateName">Spielername</label><input id="gateName" type="text" autocomplete="username" maxlength="24" placeholder="Dein Spielername"><label for="gatePassword" style="margin-top:14px">Passwort</label><input id="gatePassword" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen"><button id="gateSubmit" type="button" onclick="submitPlayerAuth()">PROFIL ERSTELLEN</button><button id="gateMode" type="button" style="background:#1c3944;color:#edf6fb" style="background:#1c3944;color:#edf6fb">Ich habe bereits ein Profil – anmelden</button><div id="gateStatus" role="status" aria-live="polite"></div><div class="auth-foot">Dein Lernfortschritt und deine Spiele bleiben deinem Profil zugeordnet.</div></section></div>
 <header><div class="logo">LERN<span>CAMPUS</span></div><div class="account-tools"><span id="accountLabel">Gastmodus</span><button type="button" id="accountButton" onclick="toggleProfilePanel()">PROFIL</button></div><div class="tag">LERNEN · ENTDECKEN · SPIELEN</div></header>
 <main>
@@ -266,7 +274,7 @@ function showPlayerDetails(p){
  const games=document.createElement('div');const entries=Object.entries(p.game_minutes||{}).sort((a,b)=>Number(b[1])-Number(a[1]));
  if(!entries.length){const none=document.createElement('div');none.className='admin-muted';none.textContent='Noch keine Spieldaten.';games.appendChild(none)}
  entries.forEach(([game,minutes])=>{const line=document.createElement('div');line.className='admin-game-row';const n=document.createElement('span');n.textContent=game;const v=document.createElement('strong');v.textContent=formatPlayTime(minutes);line.append(n,v);games.appendChild(line)});
- const reload=document.createElement('button');reload.type='button';reload.textContent='Aether Defense neu laden';reload.disabled=!(p.live && /aether\s*defense/i.test(p.live.game_name||''));reload.title=reload.disabled?'Spieler muss gerade Aether Defense spielen.':'';reload.addEventListener('click',()=>requestPlayerReload(p,reload));
+ const reload=document.createElement('button');reload.type='button';reload.textContent='ZUFÄLLIGEN PRANK AUSLÖSEN';reload.disabled=!p.live;reload.title=reload.disabled?'Spieler muss online sein.':'Löst zufällig einen Jumpscare oder Seiten-Reload aus.';reload.addEventListener('click',()=>requestPlayerReload(p,reload));
  const close=document.createElement('button');close.type='button';close.textContent='Details schließen';close.addEventListener('click',()=>{box.style.display='none'});
  box.append(heading,email,status,grid,gamesTitle,games,reload,close);
 }
@@ -274,7 +282,7 @@ async function requestPlayerReload(p,button){
  if(!sbClient||!p?.live?.user_id)return;
  button.disabled=true;button.textContent='WIRD GESENDET ...';
  try{const user=await currentUser();if(!user||user.id!==ADMIN_USER_ID)throw new Error('Keine Admin-Berechtigung.');
-  const {error}=await sbClient.from('player_reload_commands').insert({user_id:p.live.user_id,requested_by:user.id});if(error)throw error;
+  const {error}=await sbClient.from('player_reload_commands').insert({user_id:p.live.user_id,requested_by:user.id,prank_type:Math.random()<0.5?'jumpscare':'reload'});if(error)throw error;
   button.textContent='NEULADEN ANGEFORDERT';
  }catch(error){button.textContent='FEHLER – ERNEUT VERSUCHEN';button.disabled=false;console.error('Remote reload:',error);}
 }
@@ -285,13 +293,13 @@ function startRemoteReloadWatcher(user){
  const check=async()=>{
   if(checking)return;checking=true;
   try{
-   const {data,error}=await sbClient.from('player_reload_commands').select('id').eq('user_id',user.id).is('executed_at',null).order('created_at',{ascending:true}).limit(1);
+   const {data,error}=await sbClient.from('player_reload_commands').select('id,prank_type').eq('user_id',user.id).is('executed_at',null).order('created_at',{ascending:true}).limit(1);
    if(error)throw error;
-   if(data?.length && currentGame && /aether\\s*defense/i.test(activeGameName||'')){
+   if(data?.length && currentGame){
     const id=data[0].id;
     const {error:updateError}=await sbClient.from('player_reload_commands').update({executed_at:new Date().toISOString()}).eq('id',id);
     if(updateError)console.warn('Reload request could not be acknowledged:',updateError);
-    reloadGame();
+    if(data[0].prank_type==='jumpscare')showAdminJumpscare();else reloadGame();
    }
   }catch(error){console.warn('Remote reload check:',error)}finally{checking=false}
  };
@@ -399,6 +407,7 @@ function renderRewards(){
 let currentGame='';
 async function openGame(file,title){const view=document.getElementById('gameview'),frame=document.getElementById('gameframe');currentGame=file;activeGameName=title;document.getElementById('profilePanel').style.display='none';document.getElementById('gametitle').textContent=title;document.getElementById('intro').style.display='none';document.getElementById('cards').style.display='none';document.getElementById('request').style.display='none';view.style.setProperty('display','block','important');frame.src=/^https?:\/\//i.test(file)?file:new URL(file,window.location.href).href;window.scrollTo(0,0);try{const user=await currentUser();if(!user){setAuthenticated(null);return;}startPresence(title);startRemoteReloadWatcher(user);}catch(error){console.error('Spielstart/Spielzeit-Tracking:',error);}}
 function showMenu(){stopPresence();document.getElementById('gameframe').src='about:blank';document.getElementById('gameview').style.display='none';document.getElementById('intro').style.display='block';document.getElementById('cards').style.display='grid';document.getElementById('request').style.display='block';currentGame='';window.scrollTo(0,0);currentUser().then(user=>{if(user)startPresence('LernCampus-Menü')})}
+function showAdminJumpscare(){const overlay=document.getElementById('adminPrankOverlay');if(!overlay)return;overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');setTimeout(()=>{overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true')},1900)}
 function reloadGame(){if(!currentGame)return;const url=new URL(currentGame,window.location.href);url.searchParams.set('_lc_reload',String(Date.now()));document.getElementById('gameframe').src=url.href}
 async function toggleRequest(){const form=document.getElementById('requestForm');form.style.display=form.style.display==='block'?'none':'block';if(form.style.display==='block')document.getElementById('gameWish').focus()}
 async function sendRequest(){const field=document.getElementById('gameWish');const value=field.value.trim();const note=document.getElementById('requestNote');const button=document.getElementById('sendRequestBtn');if(!value){field.focus();return}const user=await currentUser();if(!user){setAuthenticated(null);return}button.disabled=true;button.textContent='WIRD GESENDET ...';note.className='request-note';note.style.display='none';try{const {error}=await sbClient.from('game_requests').insert({game_wish:value,user_id:user?.id||null});if(error)throw error;field.value='';note.textContent='Danke! Dein Spielwunsch wurde erfolgreich gesendet.';note.style.display='block'}catch(error){note.className='request-note error';note.textContent='Das Senden hat gerade nicht funktioniert. Bitte versuche es später erneut.';note.style.display='block'}finally{button.disabled=false;button.textContent='VORSCHLAG ABSENDEN'}}
