@@ -308,7 +308,7 @@ canvas.addEventListener("pointerdown",ev=>{ if(SCREEN!=="game"||!G||G.over) retu
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
 function showScreen(){ ["menu","levels","game","rank"].forEach(s=>$("scr-"+s).classList.toggle("hidden",SCREEN!==s)); }
-function updateHUD(){ if(!G)return; $("lives").textContent=Math.max(0,G.lives); $("gold").textContent=G.gold; $("wave").textContent=G.wave+"/"+WAVES.length; }
+function updateHUD(){ if(!G)return; $("lives").textContent=Math.max(0,G.lives); $("gold").textContent=G.gold; $("wave").textContent=G.wave+"/"+WAVES.length; const best=$("allTimeBest"); if(best) best.innerHTML=`ALL-TIME-HIGHSCORE · <b>${(LB.localBest?LB.localBest():0).toLocaleString()}</b>`; }
 function setStartBtn(){ const b=$("startBtn"); if(!G)return;
   if(G.running){ b.textContent="⚔ WAVE "+G.wave; b.classList.add("running"); }
   else if(G.wave>=WAVES.length){ b.textContent="✓ CLEAR"; }
