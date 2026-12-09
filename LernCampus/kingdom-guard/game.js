@@ -307,6 +307,42 @@ canvas.addEventListener("pointerdown",ev=>{ if(SCREEN!=="game"||!G||G.over) retu
 
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
+function makeHighscoreDraggable(){
+  const el=$("allTimeBest"); if(!el)return;
+  const key="kg.highscore.position";
+  let drag=null;
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||"null");
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+      el.style.left=saved.x+"px"; el.style.top=saved.y+"px";
+      el.style.right="auto"; el.style.transform="none";
+    }
+  }catch(e){}
+  el.addEventListener("pointerdown",ev=>{
+    if(ev.button!==undefined&&ev.button!==0)return;
+    const r=el.getBoundingClientRect();
+    el.style.left=r.left+"px"; el.style.top=r.top+"px";
+    el.style.right="auto"; el.style.transform="none";
+    drag={dx:ev.clientX-r.left,dy:ev.clientY-r.top};
+    el.setPointerCapture(ev.pointerId);
+    ev.preventDefault(); ev.stopPropagation();
+  });
+  el.addEventListener("pointermove",ev=>{
+    if(!drag)return;
+    const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,ev.clientX-drag.dx));
+    const y=Math.max(0,Math.min(innerHeight-el.offsetHeight,ev.clientY-drag.dy));
+    el.style.left=x+"px"; el.style.top=y+"px";
+    ev.preventDefault(); ev.stopPropagation();
+  });
+  const stop=()=>{
+    if(!drag)return;
+    drag=null;
+    try{localStorage.setItem(key,JSON.stringify({x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0}));}catch(e){}
+  };
+  el.addEventListener("pointerup",stop);
+  el.addEventListener("pointercancel",stop);
+}
+
 function showScreen(){ ["menu","levels","game","rank"].forEach(s=>$("scr-"+s).classList.toggle("hidden",SCREEN!==s)); }
 function updateHUD(){ if(!G)return; $("lives").textContent=Math.max(0,G.lives); $("gold").textContent=G.gold; $("wave").textContent=G.wave+"/"+WAVES.length; const best=$("allTimeBest"); if(best) best.innerHTML=`ALL-TIME-HIGHSCORE · <b>${(LB.localBest?LB.localBest():0).toLocaleString()}</b>`; }
 function setStartBtn(){ const b=$("startBtn"); if(!G)return;
@@ -405,5 +441,6 @@ $("rankBtn").onclick=openRank;
 $("rankBack").onclick=()=>{ SND.play("button"); SCREEN="menu"; showScreen(); };
 $("rankRefresh").onclick=()=>{ SND.play("button"); loadRank(); };
 
+makeHighscoreDraggable();
 refreshNick();
 showScreen();
